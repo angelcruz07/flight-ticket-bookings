@@ -1,8 +1,21 @@
-import type { IBookingsRepository } from '@/src/booking/application/repositories/bookings.repository.interface'
+import type {
+  IBookingsRepository,
+  SettleInput,
+  SettleResult
+} from '@/src/booking/application/repositories/bookings.repository.interface'
 import type { BookingDetails } from '@/src/booking/entities/models/booking'
 import { Prisma, type PrismaClient } from '@/src/generated/prisma/client'
 
 const DB_NOW = Prisma.sql`(now() AT TIME ZONE 'UTC')`
+
+const TRANSACTION_OPTIONS = { maxWait: 10_000, timeout: 10_000 }
+
+interface PaymentOwner {
+  paymentId: string
+  bookingId: string
+  seatId: string
+  userId: string
+}
 
 export class PrismaBookingsRepository implements IBookingsRepository {
   constructor(private readonly prisma: PrismaClient) {}
@@ -52,5 +65,72 @@ export class PrismaBookingsRepository implements IBookingsRepository {
       create: input,
       update: {}
     })
+  }
+
+  async settleSucceeded(input: SettleInput): Promise<SettleResult> {
+    return this.settle(input, async (tx, owner) => {
+      await tx.$executeRaw`
+        UPDATE "payment" SET status = 'SUCCEEDED', "updatedAt" = ${DB_NOW}
+        WHERE id = ${owner.paymentId} AND status = 'REQUIRES_PAYMENT'`
+
+      // The seat must still be the buyer's: PAYMENT_PENDING, or HELD after a revert.
+      const sold = await tx.$executeRaw`
+        UPDATE "seat" SET status = 'SOLD', "holdExpiresAt" = NULL
+        WHERE id = ${owner.seatId} AND "holderId" = ${owner.userId} AND status IN ('PAYMENT_PENDING', 'HELD')`
+
+      if (sold > 0) {
+        await tx.$executeRaw`
+          UPDATE "booking" SET status = 'CONFIRMED', "updatedAt" = ${DB_NOW}
+          WHERE id = ${owner.bookingId} AND status = 'PENDING'`
+        return 'settled'
+      }
+
+      await tx.$executeRaw`
+        UPDATE "booking" SET status = 'FAILED', "activeSeatId" = NULL, "updatedAt" = ${DB_NOW}
+        WHERE id = ${owner.bookingId} AND status = 'PENDING'`
+      return 'seat-lost'
+    })
+  }
+
+  async settleFailed(input: SettleInput): Promise<SettleResult> {
+    return this.settle(input, async (tx, owner) => {
+      await tx.$executeRaw`
+        UPDATE "payment" SET status = 'FAILED', "updatedAt" = ${DB_NOW}
+        WHERE id = ${owner.paymentId} AND status = 'REQUIRES_PAYMENT'`
+
+      await tx.$executeRaw`
+        UPDATE "booking" SET status = 'FAILED', "activeSeatId" = NULL, "updatedAt" = ${DB_NOW}
+        WHERE id = ${owner.bookingId} AND status = 'PENDING'`
+
+      // HELD is included: a client may have reverted right before this event
+      // arrived, and a failed booking must not keep the seat.
+      await tx.$executeRaw`
+        UPDATE "seat" SET status = 'AVAILABLE', "holderId" = NULL, "holdExpiresAt" = NULL
+        WHERE id = ${owner.seatId} AND "holderId" = ${owner.userId} AND status IN ('PAYMENT_PENDING', 'HELD')`
+      return 'settled'
+    })
+  }
+
+  // Records the event id and applies the change in one transaction. The primary
+  // key insert serializes duplicate deliveries: a second one waits for the first
+  // commit, then conflicts and does nothing.
+  private async settle(
+    input: SettleInput,
+    apply: (tx: Prisma.TransactionClient, owner: PaymentOwner) => Promise<SettleResult>
+  ): Promise<SettleResult> {
+    return this.prisma.$transaction(async (tx) => {
+      const owners = await tx.$queryRaw<PaymentOwner[]>`
+        SELECT p.id AS "paymentId", b.id AS "bookingId", b."seatId" AS "seatId", b."userId" AS "userId"
+        FROM "payment" p JOIN "booking" b ON b.id = p."bookingId"
+        WHERE p."paymentIntentId" = ${input.paymentIntentId}`
+      if (owners.length === 0) return 'unknown'
+
+      const recorded = await tx.$executeRaw`
+        INSERT INTO "webhook_event" (id, type) VALUES (${input.eventId}, ${input.eventType})
+        ON CONFLICT (id) DO NOTHING`
+      if (recorded === 0) return 'duplicate'
+
+      return apply(tx, owners[0])
+    }, TRANSACTION_OPTIONS)
   }
 }

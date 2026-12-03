@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'bun:test'
+import Stripe from 'stripe'
+import { InvalidWebhookSignatureError } from '@/src/booking/entities/errors/booking.errors'
 import {
   StripePaymentGateway,
   type StripeClient
@@ -59,5 +61,76 @@ describe('StripePaymentGateway', () => {
 
     expect(await new StripePaymentGateway(client).getClientSecret('pi_1')).toBe('pi_1_secret_abc')
     expect(retrieved).toEqual(['pi_1'])
+  })
+})
+
+describe('StripePaymentGateway.parseWebhookEvent', () => {
+  const secret = 'whsec_unit_test_secret'
+  const stripe = new Stripe('sk_test_unit_test_placeholder')
+  const gateway = new StripePaymentGateway(stripe, secret)
+
+  const body = (type: string, id = 'evt_1') =>
+    JSON.stringify({ id, object: 'event', type, data: { object: { id: 'pi_123', object: 'payment_intent' } } })
+  const sign = (payload: string, withSecret = secret) => stripe.webhooks.generateTestHeaderStringAsync({ payload, secret: withSecret })
+
+  test('maps payment_intent.succeeded', async () => {
+    const payload = body('payment_intent.succeeded')
+
+    expect(await gateway.parseWebhookEvent(payload, await sign(payload))).toEqual({
+      id: 'evt_1',
+      type: 'payment_intent.succeeded',
+      kind: 'succeeded',
+      paymentIntentId: 'pi_123'
+    })
+  })
+
+  test('maps payment_intent.payment_failed', async () => {
+    const payload = body('payment_intent.payment_failed', 'evt_2')
+
+    expect(await gateway.parseWebhookEvent(payload, await sign(payload))).toMatchObject({
+      kind: 'failed',
+      paymentIntentId: 'pi_123'
+    })
+  })
+
+  test('ignores other event types', async () => {
+    const payload = body('charge.updated', 'evt_3')
+
+    expect(await gateway.parseWebhookEvent(payload, await sign(payload))).toEqual({
+      id: 'evt_3',
+      type: 'charge.updated',
+      kind: 'ignored'
+    })
+  })
+
+  test('rejects a tampered body', async () => {
+    const payload = body('payment_intent.succeeded')
+    const header = await sign(payload)
+
+    await expect(gateway.parseWebhookEvent(payload.replace('pi_123', 'pi_999'), header)).rejects.toBeInstanceOf(
+      InvalidWebhookSignatureError
+    )
+  })
+
+  test('rejects a signature made with another secret', async () => {
+    const payload = body('payment_intent.succeeded')
+
+    await expect(gateway.parseWebhookEvent(payload, await sign(payload, 'whsec_other'))).rejects.toBeInstanceOf(
+      InvalidWebhookSignatureError
+    )
+  })
+
+  test('rejects a missing signature header', async () => {
+    await expect(gateway.parseWebhookEvent(body('payment_intent.succeeded'), '')).rejects.toBeInstanceOf(
+      InvalidWebhookSignatureError
+    )
+  })
+
+  test('fails as a server error when the webhook secret is not configured', async () => {
+    const payload = body('payment_intent.succeeded')
+
+    await expect(new StripePaymentGateway(stripe).parseWebhookEvent(payload, await sign(payload))).rejects.toThrow(
+      'STRIPE_WEBHOOK_SECRET'
+    )
   })
 })

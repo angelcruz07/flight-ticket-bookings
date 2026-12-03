@@ -12,4 +12,18 @@ export interface IPaymentGateway {
   }): Promise<{ id: string; clientSecret: string }>
 
   getClientSecret(paymentIntentId: string): Promise<string>
+
+  /**
+   * Verifies the signature of a raw webhook body and normalizes the event.
+   * @throws InvalidWebhookSignatureError when the signature does not match.
+   */
+  parseWebhookEvent(rawBody: string, signature: string): Promise<PaymentEvent>
+}
+
+export type PaymentEvent = {
+  id: string
+  // Provider event type, kept for the processed-events audit trail.
+  type: string
+  kind: 'succeeded' | 'failed' | 'ignored'
+  paymentIntentId?: string
 }

@@ -1,4 +1,5 @@
-import type { IPaymentGateway } from '@/src/booking/application/services/payment-gateway.interface'
+import { InvalidWebhookSignatureError } from '@/src/booking/entities/errors/booking.errors'
+import type { IPaymentGateway, PaymentEvent } from '@/src/booking/application/services/payment-gateway.interface'
 
 type CreateInput = Parameters<IPaymentGateway['createPaymentIntent']>[0]
 
@@ -19,5 +20,11 @@ export class FakePaymentGateway implements IPaymentGateway {
 
   async getClientSecret(paymentIntentId: string): Promise<string> {
     return `${paymentIntentId}_secret_fake`
+  }
+
+  // The fake signature is the literal 'valid'; the body is a JSON PaymentEvent.
+  async parseWebhookEvent(rawBody: string, signature: string): Promise<PaymentEvent> {
+    if (signature !== 'valid') throw new InvalidWebhookSignatureError()
+    return JSON.parse(rawBody) as PaymentEvent
   }
 }

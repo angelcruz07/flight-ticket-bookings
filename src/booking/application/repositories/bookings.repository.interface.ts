@@ -14,4 +14,16 @@ export interface IBookingsRepository {
     idempotencyKey: string
     amountCents: number
   }): Promise<void>
+
+  /** Marks the payment as paid, sells the seat and confirms the booking. */
+  settleSucceeded(input: SettleInput): Promise<SettleResult>
+
+  /** Marks the payment as failed, fails the booking and releases the seat. */
+  settleFailed(input: SettleInput): Promise<SettleResult>
 }
+
+export type SettleInput = { eventId: string; eventType: string; paymentIntentId: string }
+
+// settled: applied now. duplicate: this event id was already processed.
+// unknown: no payment for that intent. seat-lost: paid but the seat was not ours anymore.
+export type SettleResult = 'settled' | 'duplicate' | 'unknown' | 'seat-lost'

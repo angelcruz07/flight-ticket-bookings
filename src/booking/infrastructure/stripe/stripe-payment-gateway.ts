@@ -1,12 +1,16 @@
 import type Stripe from 'stripe'
-import type { IPaymentGateway } from '@/src/booking/application/services/payment-gateway.interface'
+import type { IPaymentGateway, PaymentEvent } from '@/src/booking/application/services/payment-gateway.interface'
+import { InvalidWebhookSignatureError } from '@/src/booking/entities/errors/booking.errors'
 
 // Only the slice of the SDK the adapter uses, so tests can pass a stub.
-export type StripeClient = Pick<Stripe, 'paymentIntents'>
+export type StripeClient = Pick<Stripe, 'paymentIntents' | 'webhooks'>
 
 // Adapter: the only place in the app that talks to Stripe.
 export class StripePaymentGateway implements IPaymentGateway {
-  constructor(private readonly stripe: StripeClient) {}
+  constructor(
+    private readonly stripe: StripeClient,
+    private readonly webhookSecret?: string
+  ) {}
 
   async createPaymentIntent(input: Parameters<IPaymentGateway['createPaymentIntent']>[0]) {
     const intent = await this.stripe.paymentIntents.create(
@@ -30,5 +34,28 @@ export class StripePaymentGateway implements IPaymentGateway {
       throw new Error('Stripe returned a payment intent without a client secret')
     }
     return intent.client_secret
+  }
+
+  // Async verification works on every runtime (Node, Bun, edge); the sync one needs Node crypto.
+  // `rawBody` must be the exact bytes Stripe signed: parsing JSON first breaks the signature.
+  async parseWebhookEvent(rawBody: string, signature: string): Promise<PaymentEvent> {
+    if (!this.webhookSecret) {
+      throw new Error('STRIPE_WEBHOOK_SECRET is not configured')
+    }
+
+    let event: Stripe.Event
+    try {
+      event = await this.stripe.webhooks.constructEventAsync(rawBody, signature, this.webhookSecret)
+    } catch (error) {
+      throw new InvalidWebhookSignatureError(undefined, { cause: error })
+    }
+
+    if (event.type === 'payment_intent.succeeded') {
+      return { id: event.id, type: event.type, kind: 'succeeded', paymentIntentId: event.data.object.id }
+    }
+    if (event.type === 'payment_intent.payment_failed') {
+      return { id: event.id, type: event.type, kind: 'failed', paymentIntentId: event.data.object.id }
+    }
+    return { id: event.id, type: event.type, kind: 'ignored' }
   }
 }

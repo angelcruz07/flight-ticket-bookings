@@ -34,15 +34,18 @@ const bookings = new PrismaBookingsRepository(prisma)
 let stripeGateway: IPaymentGateway | undefined
 function getStripeGateway(): IPaymentGateway {
   if (!stripeGateway) {
-    const { STRIPE_SECRET_KEY } = z.object({ STRIPE_SECRET_KEY: z.string().min(1) }).parse(process.env)
-    stripeGateway = new StripePaymentGateway(new Stripe(STRIPE_SECRET_KEY))
+    const { STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET } = z
+      .object({ STRIPE_SECRET_KEY: z.string().min(1), STRIPE_WEBHOOK_SECRET: z.string().min(1).optional() })
+      .parse(process.env)
+    stripeGateway = new StripePaymentGateway(new Stripe(STRIPE_SECRET_KEY), STRIPE_WEBHOOK_SECRET)
   }
   return stripeGateway
 }
 
 const paymentGateway: IPaymentGateway = {
   createPaymentIntent: (input) => getStripeGateway().createPaymentIntent(input),
-  getClientSecret: (paymentIntentId) => getStripeGateway().getClientSecret(paymentIntentId)
+  getClientSecret: (paymentIntentId) => getStripeGateway().getClientSecret(paymentIntentId),
+  parseWebhookEvent: async (rawBody, signature) => getStripeGateway().parseWebhookEvent(rawBody, signature)
 }
 
 export const bookingContainer = {
