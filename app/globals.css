@@ -1,1 +1,26 @@
 @import "tailwindcss";
+
+@theme {
+  --color-ink: #070b14;
+  --color-ink-raised: #0d1424;
+  --color-sodium: #f5a524;
+  --color-sodium-soft: #fcd48a;
+  --color-signal: #5eead4;
+}
+
+/* Frosted panel used by the flights area. Falls back to a solid surface
+   when the user asks for reduced transparency. */
+.glass-panel {
+  background: rgb(255 255 255 / 0.04);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-panel {
+    background: var(--color-ink-raised);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
