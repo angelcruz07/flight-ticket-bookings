@@ -71,6 +71,8 @@ describe('getSeatMapUseCase', () => {
     const counting: ISeatInventoryRepository = {
       hold: inventory.hold.bind(inventory),
       release: inventory.release.bind(inventory),
+      markPaymentPending: inventory.markPaymentPending.bind(inventory),
+      revertPayment: inventory.revertPayment.bind(inventory),
       getSeatMap: (flightId) => {
         calls++
         return inventory.getSeatMap(flightId)
