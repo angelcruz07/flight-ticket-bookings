@@ -49,7 +49,10 @@ describe.skipIf(!hasTestDatabase)('schema constraints', () => {
 
     await prisma.booking.create({ data })
 
-    await expect(prisma.booking.create({ data })).rejects.toThrow()
+    // Prisma returns a lazy thenable; wrap it so `rejects` sees a real Promise.
+    const duplicate = (async () => prisma.booking.create({ data }))()
+
+    await expect(duplicate).rejects.toThrow()
   })
 
   test('accepts many bookings with activeSeatId NULL for the same seat', async () => {
