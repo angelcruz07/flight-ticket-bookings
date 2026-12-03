@@ -24,3 +24,60 @@
     -webkit-backdrop-filter: none;
   }
 }
+
+/* Motion tokens. Strong ease-out so feedback starts instantly. */
+:root {
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Pressable feedback: a small physical push. */
+.press {
+  transition:
+    transform 140ms var(--ease-out-strong),
+    background-color 160ms ease,
+    color 160ms ease;
+}
+.press:active {
+  transform: scale(0.97);
+}
+
+/* Toasts and the connection banner enter with @starting-style and leave via data-leaving. */
+.toast-card,
+.banner-card {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 220ms var(--ease-out-strong),
+    transform 220ms var(--ease-out-strong);
+  @starting-style {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+}
+.banner-card {
+  @starting-style {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.97);
+  }
+}
+.toast-card[data-leaving='true'] {
+  opacity: 0;
+  transform: translateY(6px) scale(0.98);
+  transition-duration: 150ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-card,
+  .banner-card {
+    transition: opacity 150ms ease;
+    @starting-style {
+      transform: none;
+    }
+  }
+  .toast-card[data-leaving='true'] {
+    transform: none;
+  }
+  .press:active {
+    transform: none;
+  }
+}

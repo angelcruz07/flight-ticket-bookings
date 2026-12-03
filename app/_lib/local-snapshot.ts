@@ -81,8 +81,8 @@ export function writeHoldSnapshot(storage: SnapshotStorage, hold: HoldSummary, n
 export function readHoldSnapshot(storage: SnapshotStorage): HoldSnapshot | null {
   const parsed = holdSnapshotSchema.safeParse(readJson(storage, HOLD_KEY))
   if (!parsed.success) return null
-  const { version: _version, ...snapshot } = parsed.data
-  return snapshot
+  const { bookingId, flightId, seatLabel, holdExpiresAt, savedAt } = parsed.data
+  return { bookingId, flightId, seatLabel, holdExpiresAt, savedAt }
 }
 
 export function clearHoldSnapshot(storage: SnapshotStorage): void {
