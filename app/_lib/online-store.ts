@@ -20,3 +20,20 @@ export function createOnlineStore(win: OnlineWindow) {
     getServerSnapshot: (): boolean => true
   }
 }
+
+// Adapter for retryWithBackoff: lets a pending retry wait for the browser to come back online.
+export function createConnectionWatcher(win: OnlineWindow) {
+  return {
+    isOnline: (): boolean => win.navigator.onLine,
+    whenOnline: (): Promise<void> =>
+      win.navigator.onLine
+        ? Promise.resolve()
+        : new Promise<void>((resolve) => {
+            const onOnline = () => {
+              win.removeEventListener('online', onOnline)
+              resolve()
+            }
+            win.addEventListener('online', onOnline)
+          })
+  }
+}

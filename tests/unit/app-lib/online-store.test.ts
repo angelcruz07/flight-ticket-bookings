@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { createOnlineStore, type OnlineWindow } from '@/app/_lib/online-store'
+import { createConnectionWatcher, createOnlineStore, type OnlineWindow } from '@/app/_lib/online-store'
 
 function fakeWindow(onLine: boolean) {
   const listeners = new Map<string, Set<() => void>>()
@@ -51,5 +51,35 @@ describe('createOnlineStore', () => {
 
   test('server snapshot assumes online', () => {
     expect(createOnlineStore(fakeWindow(false)).getServerSnapshot()).toBe(true)
+  })
+})
+
+describe('createConnectionWatcher', () => {
+  test('isOnline reflects navigator.onLine', () => {
+    const win = fakeWindow(false)
+    const watcher = createConnectionWatcher(win)
+    expect(watcher.isOnline()).toBe(false)
+    win.navigator.onLine = true
+    expect(watcher.isOnline()).toBe(true)
+  })
+
+  test('whenOnline resolves right away if already online', async () => {
+    await createConnectionWatcher(fakeWindow(true)).whenOnline()
+  })
+
+  test('whenOnline resolves on the online event and cleans up its listener', async () => {
+    const win = fakeWindow(false)
+    const watcher = createConnectionWatcher(win)
+    let resolved = false
+    const pending = watcher.whenOnline().then(() => void (resolved = true))
+    await Promise.resolve()
+    expect(resolved).toBe(false)
+    expect(win.count('online')).toBe(1)
+
+    win.navigator.onLine = true
+    win.fire('online')
+    await pending
+    expect(resolved).toBe(true)
+    expect(win.count('online')).toBe(0)
   })
 })
