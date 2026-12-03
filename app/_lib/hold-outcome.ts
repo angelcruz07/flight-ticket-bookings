@@ -60,6 +60,14 @@ const FAILURES: Record<ActionFailureCode, SeatFeedback> = {
     },
     refresh: true
   }),
+  HOLD_EXPIRED: feedback({
+    toast: { tone: 'warning', title: 'Your hold expired', description: 'The seat was released. Pick a seat again.' },
+    refresh: true
+  }),
+  BOOKING_NOT_FOUND: feedback({
+    toast: { tone: 'error', title: 'Booking not found', description: 'Pick a seat again to start a new booking.' },
+    refresh: true
+  }),
   INVALID_INPUT: feedback({
     toast: { tone: 'error', title: 'Something went wrong', description: 'Please reload the page and try again.' }
   })
