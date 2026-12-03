@@ -14,6 +14,7 @@ type BetterAuthUser = {
   name: string
   email: string
   emailVerified: boolean
+  isAnonymous?: boolean | null
   image?: string | null
   createdAt: Date
   updatedAt: Date
@@ -54,6 +55,12 @@ export class BetterAuthAuthenticationService implements IAuthenticationService {
     }
   }
 
+  async signInAsGuest(): Promise<AuthResult> {
+    const result = await this.auth.api.signInAnonymous({ headers: await headers() })
+    if (!result) throw new Error('Could not start a guest session')
+    return { user: toUser(result.user) }
+  }
+
   async signOut(): Promise<void> {
     await this.auth.api.signOut({ headers: await headers() })
   }
@@ -79,6 +86,7 @@ function toUser(user: BetterAuthUser): User {
     name: user.name,
     email: user.email,
     emailVerified: user.emailVerified,
+    isAnonymous: user.isAnonymous ?? false,
     image: user.image ?? null,
     createdAt: user.createdAt,
     updatedAt: user.updatedAt

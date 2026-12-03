@@ -54,7 +54,13 @@ describe('holdSeatController', () => {
     await hold({ seatId: SEAT_ID })
 
     expect(await hold({ seatId: OTHER_SEAT_ID })).toEqual({ ok: false, code: 'ACTIVE_HOLD_EXISTS' })
-    expect(await setup(null).hold({ seatId: SEAT_ID })).toEqual({ ok: false, code: 'UNAUTHENTICATED' })
+  })
+
+  test('holds for a caller without a session by creating a guest', async () => {
+    const { hold, inventory } = setup(null)
+
+    expect(await hold({ seatId: SEAT_ID })).toMatchObject({ ok: true, data: { seatId: SEAT_ID } })
+    expect(inventory.seat(SEAT_ID).holderId).toBe('guest-1')
   })
 
   test('maps an unavailable seat to SEAT_UNAVAILABLE', async () => {

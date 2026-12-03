@@ -9,4 +9,12 @@ export class AuthCurrentUserProvider implements ICurrentUserProvider {
     const current = await this.authenticationService.getSession()
     return current?.user.id ?? null
   }
+
+  async ensureUserId(): Promise<string> {
+    const existing = await this.getUserId()
+    if (existing) return existing
+
+    const { user } = await this.authenticationService.signInAsGuest()
+    return user.id
+  }
 }

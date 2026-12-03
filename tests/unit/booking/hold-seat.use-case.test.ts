@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'bun:test'
 import { holdSeatUseCase } from '@/src/booking/application/use-cases/hold-seat.use-case'
-import { UnauthenticatedError } from '@/src/auth/entities/errors/auth.errors'
 import { ActiveHoldExistsError, SeatUnavailableError } from '@/src/booking/entities/errors/booking.errors'
 import { FakeCurrentUser } from '../../fakes/fake-current-user'
 import { FakeSeatInventory, makeSeat } from '../../fakes/fake-seat-inventory'
@@ -16,13 +15,23 @@ function setup(seats = [makeSeat({ id: 's1', label: '1A' }), makeSeat({ id: 's2'
 }
 
 describe('holdSeatUseCase', () => {
-  test('rejects unauthenticated callers without touching state', async () => {
+  test('creates a guest for a caller without a session and holds the seat for them', async () => {
     const { inventory, user, hold } = setup()
     user.userId = null
 
-    await expect(hold('s1')).rejects.toBeInstanceOf(UnauthenticatedError)
-    expect(inventory.seat('s1').status).toBe('AVAILABLE')
-    expect(inventory.bookings).toHaveLength(0)
+    const result = await hold('s1')
+
+    expect(user.guestsCreated).toBe(1)
+    expect(result.seatId).toBe('s1')
+    expect(inventory.seat('s1')).toMatchObject({ status: 'HELD', holderId: 'guest-1' })
+  })
+
+  test('reuses the existing session instead of creating a guest', async () => {
+    const { user, hold } = setup()
+
+    await hold('s1')
+
+    expect(user.guestsCreated).toBe(0)
   })
 
   test('holds an available seat and returns seat id and expiry', async () => {

@@ -51,7 +51,16 @@ const FAILURES: Record<ActionFailureCode, SeatFeedback> = {
     },
     refresh: true
   }),
-  UNAUTHENTICATED: feedback({ toast: null, redirectTo: '/auth/sign-in' }),
+  // Holds create a guest session themselves, so this only happens when releasing
+  // after the session vanished. Stay on the seat map and show the fresh state.
+  UNAUTHENTICATED: feedback({
+    toast: {
+      tone: 'warning',
+      title: 'Your session ended',
+      description: 'Pick a seat again to start a new booking.'
+    },
+    refresh: true
+  }),
   HOLD_NOT_RELEASABLE: feedback({
     toast: {
       tone: 'warning',

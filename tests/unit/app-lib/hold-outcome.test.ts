@@ -24,10 +24,11 @@ describe('describeOutcome', () => {
     expect(feedback.retry).toBe(false)
   })
 
-  test('unauthenticated: redirect to sign in, no toast', () => {
-    const feedback = describeOutcome('hold', fail('UNAUTHENTICATED'))
-    expect(feedback.redirectTo).toBe('/auth/sign-in')
-    expect(feedback.toast).toBeNull()
+  test('unauthenticated: never leaves the seat map, tells the user to try again', () => {
+    const feedback = describeOutcome('release', fail('UNAUTHENTICATED'))
+    expect(feedback.redirectTo).toBeNull()
+    expect(feedback.toast?.tone).toBe('warning')
+    expect(feedback.refresh).toBe(true)
     expect(feedback.retry).toBe(false)
   })
 

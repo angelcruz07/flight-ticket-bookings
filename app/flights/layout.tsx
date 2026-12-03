@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import { Suspense } from 'react'
+import { SessionNav } from '@/app/_components/session-nav'
 
 export default function FlightsLayout({ children }: LayoutProps<'/flights'>) {
   return (
@@ -11,12 +13,17 @@ export default function FlightsLayout({ children }: LayoutProps<'/flights'>) {
         <Link href="/" className="font-mono text-xs uppercase tracking-[0.3em] text-sodium">
           Night Departures
         </Link>
-        <Link
-          href="/flights"
-          className="font-mono text-xs uppercase tracking-widest text-slate-400 transition-colors hover:text-slate-100"
-        >
-          All flights
-        </Link>
+        <div className="flex items-center gap-6">
+          <Link
+            href="/flights"
+            className="font-mono text-xs uppercase tracking-widest text-slate-400 transition-colors hover:text-slate-100"
+          >
+            All flights
+          </Link>
+          <Suspense fallback={<span className="h-4 w-16" aria-hidden />}>
+            <SessionNav />
+          </Suspense>
+        </div>
       </header>
       <div className="relative mx-auto w-full max-w-5xl px-6 pb-20 pt-10">{children}</div>
     </div>

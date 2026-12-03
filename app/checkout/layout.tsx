@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import { Suspense } from 'react'
+import { SessionNav } from '@/app/_components/session-nav'
 
 export default function CheckoutLayout({ children }: LayoutProps<'/checkout'>) {
   return (
@@ -11,7 +13,12 @@ export default function CheckoutLayout({ children }: LayoutProps<'/checkout'>) {
         <Link href="/" className="font-mono text-xs uppercase tracking-[0.3em] text-sodium">
           Night Departures
         </Link>
-        <span className="font-mono text-xs uppercase tracking-widest text-slate-500">Secure checkout</span>
+        <div className="flex items-center gap-6">
+          <span className="font-mono text-xs uppercase tracking-widest text-slate-500">Secure checkout</span>
+          <Suspense fallback={<span className="h-4 w-16" aria-hidden />}>
+            <SessionNav />
+          </Suspense>
+        </div>
       </header>
       <div className="relative mx-auto w-full max-w-3xl px-6 pb-20 pt-10">{children}</div>
     </div>

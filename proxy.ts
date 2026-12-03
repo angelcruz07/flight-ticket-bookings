@@ -4,8 +4,10 @@ import { NextResponse, type NextRequest } from 'next/server'
 // Optimistic check only: it reads the cookie, it does NOT validate the session.
 // Always verify the session again on the server before reading protected data.
 const protectedRoutes = ['/dashboard', '/checkout']
-const authRoutes = ['/auth/sign-in', '/auth/sign-up']
 
+// Guests hold a real (anonymous) session cookie, so the cookie alone cannot tell
+// a guest from a registered user. Redirecting signed-in users away from the auth
+// pages is therefore done in the pages, which can read the session.
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
   const hasSession = Boolean(getSessionCookie(request))
@@ -14,14 +16,10 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL('/auth/sign-in', request.url))
   }
 
-  if (hasSession && authRoutes.includes(pathname)) {
-    return NextResponse.redirect(new URL('/', request.url))
-  }
-
   return NextResponse.next()
 }
 
 export const config = {
   // /api/* MUST stay out of this matcher: the Stripe webhook has no session cookie.
-  matcher: ['/dashboard/:path*', '/checkout/:path*', '/auth/:path*']
+  matcher: ['/dashboard/:path*', '/checkout/:path*']
 }

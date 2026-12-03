@@ -9,6 +9,8 @@ export type CurrentSession = { session: Session; user: User }
 export interface IAuthenticationService {
   signUp(input: { name: string; email: string; password: string }): Promise<AuthResult>
   signIn(input: { email: string; password: string }): Promise<AuthResult>
+  // Creates an anonymous user and starts a session for it (guest booking).
+  signInAsGuest(): Promise<AuthResult>
   signOut(): Promise<void>
   getSession(): Promise<CurrentSession | null>
 }
