@@ -13,5 +13,5 @@ export async function SeatMapSection({ flight }: { flight: SeatMapFlight }) {
     )
   }
 
-  return <SeatMap flight={flight} seats={result.data.seats} />
+  return <SeatMap flight={flight} seats={result.data.seats} serverNow={result.data.serverNow} />
 }
