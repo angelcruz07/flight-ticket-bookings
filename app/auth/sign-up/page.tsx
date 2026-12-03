@@ -1,14 +1,15 @@
 import { Suspense } from 'react'
+import { AuthShell } from '../_components/auth-shell'
 import { RedirectIfSignedIn } from '../_components/redirect-if-signed-in'
 import { SignUpForm } from './sign-up-form'
 
 export default function SignUpPage() {
   return (
-    <main className="flex min-h-screen items-center justify-center p-6">
+    <AuthShell>
       <Suspense fallback={null}>
         <RedirectIfSignedIn />
       </Suspense>
       <SignUpForm />
-    </main>
+    </AuthShell>
   )
 }

@@ -3,48 +3,54 @@
 import Link from 'next/link'
 import { useActionState } from 'react'
 import { signUp, type AuthFormState } from '@/app/auth/actions'
+import { FormError } from '../_components/form-error'
+import { GuestLink } from '../_components/guest-link'
+import { SubmitButton } from '../_components/submit-button'
+import { TextField } from '../_components/text-field'
 
 const initialState: AuthFormState = {}
 
-const fields = [
-  { name: 'name', label: 'Name', type: 'text', autoComplete: 'name' },
-  { name: 'email', label: 'Email', type: 'email', autoComplete: 'email' },
-  { name: 'password', label: 'Password', type: 'password', autoComplete: 'new-password' },
-  { name: 'confirmPassword', label: 'Confirm password', type: 'password', autoComplete: 'new-password' }
-] as const
-
 export function SignUpForm() {
   const [state, formAction, pending] = useActionState(signUp, initialState)
+  const errorFor = (field: string) => state.fieldErrors?.[field]?.[0]
 
   return (
-    <form action={formAction} className="flex w-full max-w-sm flex-col gap-4">
-      <h1 className="text-2xl font-semibold">Create an account</h1>
+    <>
+      <p className="font-mono text-xs uppercase tracking-[0.3em] text-slate-500">New passenger</p>
+      <h1 className="mt-2 text-3xl font-semibold tracking-tight text-white">Create an account</h1>
+      <p className="mt-2 text-sm text-slate-400">Any seat you are holding as a guest moves to your account.</p>
 
-      {fields.map((field) => (
-        <label key={field.name} className="flex flex-col gap-1">
-          {field.label}
-          <input
-            name={field.name}
-            type={field.type}
-            required
-            autoComplete={field.autoComplete}
-            className="rounded border px-3 py-2"
-          />
-          {state.fieldErrors?.[field.name] && (
-            <span className="text-sm text-red-600">{state.fieldErrors[field.name]?.[0]}</span>
-          )}
-        </label>
-      ))}
+      <form action={formAction} noValidate className="mt-7 flex flex-col gap-5">
+        <FormError message={state.error} />
+        <TextField name="name" label="Name" autoComplete="name" error={errorFor('name')} />
+        <TextField name="email" label="Email" type="email" autoComplete="email" error={errorFor('email')} />
+        <TextField
+          name="password"
+          label="Password"
+          type="password"
+          autoComplete="new-password"
+          error={errorFor('password')}
+        />
+        <TextField
+          name="confirmPassword"
+          label="Confirm password"
+          type="password"
+          autoComplete="new-password"
+          error={errorFor('confirmPassword')}
+        />
+        <SubmitButton pending={pending} idleLabel="Create account" pendingLabel="Creating account…" />
+      </form>
 
-      {state.error && <p className="text-sm text-red-600">{state.error}</p>}
-
-      <button type="submit" disabled={pending} className="rounded bg-black px-3 py-2 text-white disabled:opacity-50">
-        {pending ? 'Creating account…' : 'Sign up'}
-      </button>
-
-      <p className="text-sm">
-        Already have an account? <Link href="/auth/sign-in" className="underline">Sign in</Link>
+      <p className="mt-6 text-center text-sm text-slate-400">
+        Already have an account?{' '}
+        <Link
+          href="/auth/sign-in"
+          className="rounded font-medium text-sodium underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sodium"
+        >
+          Sign in
+        </Link>
       </p>
-    </form>
+      <GuestLink />
+    </>
   )
 }

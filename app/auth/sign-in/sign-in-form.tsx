@@ -3,6 +3,10 @@
 import Link from 'next/link'
 import { useActionState } from 'react'
 import { signIn, type AuthFormState } from '@/app/auth/actions'
+import { FormError } from '../_components/form-error'
+import { GuestLink } from '../_components/guest-link'
+import { SubmitButton } from '../_components/submit-button'
+import { TextField } from '../_components/text-field'
 
 const initialState: AuthFormState = {}
 
@@ -10,38 +14,34 @@ export function SignInForm() {
   const [state, formAction, pending] = useActionState(signIn, initialState)
 
   return (
-    <form action={formAction} className="flex w-full max-w-sm flex-col gap-4">
-      <h1 className="text-2xl font-semibold">Sign in</h1>
+    <>
+      <p className="font-mono text-xs uppercase tracking-[0.3em] text-slate-500">Welcome back</p>
+      <h1 className="mt-2 text-3xl font-semibold tracking-tight text-white">Sign in</h1>
+      <p className="mt-2 text-sm text-slate-400">Your held seats and bookings will be waiting.</p>
 
-      <label className="flex flex-col gap-1">
-        Email
-        <input name="email" type="email" required autoComplete="email" className="rounded border px-3 py-2" />
-        {state.fieldErrors?.email && <span className="text-sm text-red-600">{state.fieldErrors.email[0]}</span>}
-      </label>
-
-      <label className="flex flex-col gap-1">
-        Password
-        <input
+      <form action={formAction} noValidate className="mt-7 flex flex-col gap-5">
+        <FormError message={state.error} />
+        <TextField name="email" label="Email" type="email" autoComplete="email" error={state.fieldErrors?.email?.[0]} />
+        <TextField
           name="password"
+          label="Password"
           type="password"
-          required
           autoComplete="current-password"
-          className="rounded border px-3 py-2"
+          error={state.fieldErrors?.password?.[0]}
         />
-        {state.fieldErrors?.password && (
-          <span className="text-sm text-red-600">{state.fieldErrors.password[0]}</span>
-        )}
-      </label>
+        <SubmitButton pending={pending} idleLabel="Sign in" pendingLabel="Signing in…" />
+      </form>
 
-      {state.error && <p className="text-sm text-red-600">{state.error}</p>}
-
-      <button type="submit" disabled={pending} className="rounded bg-black px-3 py-2 text-white disabled:opacity-50">
-        {pending ? 'Signing in…' : 'Sign in'}
-      </button>
-
-      <p className="text-sm">
-        No account? <Link href="/auth/sign-up" className="underline">Sign up</Link>
+      <p className="mt-6 text-center text-sm text-slate-400">
+        No account?{' '}
+        <Link
+          href="/auth/sign-up"
+          className="rounded font-medium text-sodium underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sodium"
+        >
+          Create one
+        </Link>
       </p>
-    </form>
+      <GuestLink />
+    </>
   )
 }
