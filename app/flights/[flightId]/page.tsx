@@ -3,6 +3,8 @@ import { Suspense } from 'react'
 import { FlightNotFoundError } from '@/src/flights/entities/errors/flight.errors'
 import { InputParseError } from '@/src/shared/entities/errors/common.errors'
 import { FlightHeader } from '../_components/flight-header'
+import { SeatMapSection } from '../_components/seat-map-section'
+import { SeatMapSkeleton } from '../_components/seat-map-skeleton'
 import { getCachedFlight } from '../_lib/get-cached-flight'
 
 export default function FlightPage({ params }: PageProps<'/flights/[flightId]'>) {
@@ -30,10 +32,9 @@ async function FlightDetail({ params }: { params: PageProps<'/flights/[flightId]
   return (
     <div className="grid gap-6">
       <FlightHeader flight={flight} />
-      <section aria-label="Seat map" className="glass-panel rounded-3xl p-8 text-center">
-        <p className="font-mono text-xs uppercase tracking-[0.3em] text-slate-500">Seat map</p>
-        <p className="mt-3 text-slate-400">Seat selection opens soon. Pick your seat here once it is available.</p>
-      </section>
+      <Suspense fallback={<SeatMapSkeleton />}>
+        <SeatMapSection flightId={flight.id} />
+      </Suspense>
     </div>
   )
 }
