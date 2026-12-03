@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation'
+import { connection } from 'next/server'
 import { Suspense } from 'react'
 import { FlightNotFoundError } from '@/src/flights/entities/errors/flight.errors'
 import { InputParseError } from '@/src/shared/entities/errors/common.errors'
@@ -20,6 +21,9 @@ export default function FlightPage({ params }: PageProps<'/flights/[flightId]'>)
 
 async function FlightDetail({ params }: { params: PageProps<'/flights/[flightId]'>['params'] }) {
   const { flightId } = await params
+  // Request-time only. On a cache miss the Postgres driver may open a new connection, and its
+  // SCRAM handshake calls crypto.getRandomValues(), which Cache Components rejects while prerendering.
+  await connection()
 
   let flight
   try {
