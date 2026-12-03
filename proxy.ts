@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 
 // Optimistic check only: it reads the cookie, it does NOT validate the session.
 // Always verify the session again on the server before reading protected data.
-const protectedRoutes = ['/dashboard']
+const protectedRoutes = ['/dashboard', '/checkout']
 const authRoutes = ['/auth/sign-in', '/auth/sign-up']
 
 export function proxy(request: NextRequest) {
@@ -22,5 +22,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/dashboard/:path*', '/auth/:path*']
+  // /api/* MUST stay out of this matcher: the Stripe webhook has no session cookie.
+  matcher: ['/dashboard/:path*', '/checkout/:path*', '/auth/:path*']
 }
