@@ -10,6 +10,7 @@ const stored = {
 }
 
 const seat = (label: string, state: 'available' | 'mine' | 'held' | 'sold', holdExpiresAt: string | null = null) => ({
+  bookingId: state === 'mine' ? `booking-${label}` : null,
   id: `seat-${label}`,
   label,
   state,
@@ -19,7 +20,12 @@ const seat = (label: string, state: 'available' | 'mine' | 'held' | 'sold', hold
 describe('reconcileHold', () => {
   test('server confirms the same hold: keep the snapshot and use the server expiry', () => {
     const result = reconcileHold(stored, 'f1', [seat('3C', 'mine', '2027-03-01T10:05:00.000Z'), seat('3D', 'available')])
-    expect(result.hold).toEqual({ seatId: 'seat-3C', seatLabel: '3C', holdExpiresAt: '2027-03-01T10:05:00.000Z' })
+    expect(result.hold).toEqual({
+      seatId: 'seat-3C',
+      seatLabel: '3C',
+      bookingId: 'booking-3C',
+      holdExpiresAt: '2027-03-01T10:05:00.000Z'
+    })
     expect(result.storage).toBe('keep')
   })
 
@@ -57,7 +63,7 @@ describe('reconcileHold', () => {
 
   test('a mine seat without expiry (payment in progress) is still the server hold', () => {
     const result = reconcileHold(stored, 'f1', [seat('3C', 'mine', null)])
-    expect(result.hold).toEqual({ seatId: 'seat-3C', seatLabel: '3C', holdExpiresAt: null })
+    expect(result.hold).toEqual({ seatId: 'seat-3C', seatLabel: '3C', bookingId: 'booking-3C', holdExpiresAt: null })
   })
 })
 

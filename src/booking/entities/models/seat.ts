@@ -10,6 +10,8 @@ export interface SeatRecord {
   status: SeatStatus
   holderId: string | null
   holdExpiresAt: Date | null
+  // The PENDING booking that owns the seat right now, if any.
+  activeBookingId: string | null
 }
 
 export type SeatViewState = 'available' | 'held' | 'mine' | 'pending' | 'sold'
@@ -23,6 +25,8 @@ export interface SeatView {
   state: SeatViewState
   // Only set for the current user's own HELD seat, so the UI can run a countdown.
   holdExpiresAt: Date | null
+  // Only set on the current user's own active seat, so they can open checkout.
+  bookingId: string | null
 }
 
 export interface SeatMap {

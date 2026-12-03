@@ -55,6 +55,7 @@ export class FakeSeatInventory implements ISeatInventoryRepository {
     seat.holdExpiresAt = holdExpiresAt
     const booking: FakeBooking = { id: `booking-${this.nextId++}`, userId, seatId, status: 'PENDING' }
     this.bookings.push(booking)
+    seat.activeBookingId = booking.id
     return { seatId, bookingId: booking.id, holdExpiresAt }
   }
 
@@ -65,6 +66,7 @@ export class FakeSeatInventory implements ISeatInventoryRepository {
     seat.status = 'AVAILABLE'
     seat.holderId = null
     seat.holdExpiresAt = null
+    seat.activeBookingId = null
     for (const booking of this.bookings) {
       if (booking.seatId === seatId && booking.status === 'PENDING') booking.status = 'EXPIRED'
     }
@@ -92,6 +94,7 @@ export class FakeSeatInventory implements ISeatInventoryRepository {
       seat.status = 'AVAILABLE'
       seat.holderId = null
       seat.holdExpiresAt = null
+      seat.activeBookingId = null
       booking.status = 'EXPIRED'
       return 'expired'
     }
@@ -123,6 +126,7 @@ export function makeSeat(overrides: Partial<SeatRecord> = {}): SeatRecord {
     status: 'AVAILABLE',
     holderId: null,
     holdExpiresAt: null,
+    activeBookingId: null,
     ...overrides
   }
 }

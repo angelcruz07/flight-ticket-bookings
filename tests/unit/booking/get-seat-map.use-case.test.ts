@@ -44,6 +44,19 @@ describe('getSeatMapUseCase', () => {
     })
   })
 
+  test('exposes the booking id only on the current user own active seat', async () => {
+    const { inventory, getSeatMap } = setup()
+    inventory.seat('held-mine').activeBookingId = 'booking-mine'
+    inventory.seat('held-other').activeBookingId = 'booking-other'
+
+    const { seats } = await getSeatMap('flight-1')
+
+    const bookingIds = Object.fromEntries(seats.map((s) => [s.id, s.bookingId]))
+    expect(bookingIds['held-mine']).toBe('booking-mine')
+    expect(bookingIds['held-other']).toBeNull()
+    expect(bookingIds.available).toBeNull()
+  })
+
   test('exposes the expiry only for the current user own HELD seat', async () => {
     const { getSeatMap } = setup()
 

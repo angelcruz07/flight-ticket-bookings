@@ -104,7 +104,8 @@ describe('getSeatMapController', () => {
       row: 1,
       column: 'A',
       state: 'mine',
-      holdExpiresAt: '2027-01-01T10:05:00.000Z'
+      holdExpiresAt: '2027-01-01T10:05:00.000Z',
+      bookingId: 'booking-1'
     })
   })
 

@@ -136,7 +136,7 @@ export class PrismaSeatInventoryRepository implements ISeatInventoryRepository {
 
   // Raw rows plus the database clock; callers resolve expiry against `dbNow`.
   async getSeatMap(flightId: string): Promise<{ seats: SeatRecord[]; dbNow: Date }> {
-    const [seats, [{ dbNow }]] = await Promise.all([
+    const [seats, activeBookings, [{ dbNow }]] = await Promise.all([
       this.prisma.seat.findMany({
         where: { flightId },
         select: {
@@ -151,8 +151,13 @@ export class PrismaSeatInventoryRepository implements ISeatInventoryRepository {
         },
         orderBy: [{ row: 'asc' }, { column: 'asc' }]
       }),
+      this.prisma.booking.findMany({
+        where: { flightId, status: 'PENDING', activeSeatId: { not: null } },
+        select: { id: true, activeSeatId: true }
+      }),
       this.prisma.$queryRaw<{ dbNow: Date }[]>`SELECT ${DB_NOW} AS "dbNow"`
     ])
-    return { seats, dbNow }
+    const bookingBySeat = new Map(activeBookings.map((booking) => [booking.activeSeatId, booking.id]))
+    return { seats: seats.map((seat) => ({ ...seat, activeBookingId: bookingBySeat.get(seat.id) ?? null })), dbNow }
   }
 }

@@ -12,6 +12,7 @@ export type SeatViewDTO = {
   column: string
   state: SeatViewState
   holdExpiresAt: string | null
+  bookingId: string | null
 }
 
 export type SeatMapDTO = { seats: SeatViewDTO[]; serverNow: string }

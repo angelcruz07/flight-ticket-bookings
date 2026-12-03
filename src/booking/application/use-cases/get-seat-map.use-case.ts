@@ -36,5 +36,10 @@ function toSeatView(seat: SeatRecord, userId: string | null, dbNow: Date): SeatV
   }
 
   const showExpiry = state === 'mine' && seat.status === 'HELD'
-  return { ...view, state, holdExpiresAt: showExpiry ? seat.holdExpiresAt : null }
+  return {
+    ...view,
+    state,
+    holdExpiresAt: showExpiry ? seat.holdExpiresAt : null,
+    bookingId: state === 'mine' ? seat.activeBookingId : null
+  }
 }

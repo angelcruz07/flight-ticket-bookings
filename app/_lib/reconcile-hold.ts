@@ -5,11 +5,13 @@ export interface ServerSeat {
   label: string
   state: 'available' | 'held' | 'mine' | 'pending' | 'sold'
   holdExpiresAt: string | null
+  bookingId: string | null
 }
 
 export interface ServerHold {
   seatId: string
   seatLabel: string
+  bookingId: string | null
   // Null while a payment is in progress: the seat is still mine but the timer no longer applies.
   holdExpiresAt: string | null
 }
@@ -29,7 +31,7 @@ export function reconcileHold(
 ): Reconciliation {
   const mine = serverSeats.find((seat) => seat.state === 'mine')
   const hold: ServerHold | null = mine
-    ? { seatId: mine.id, seatLabel: mine.label, holdExpiresAt: mine.holdExpiresAt }
+    ? { seatId: mine.id, seatLabel: mine.label, bookingId: mine.bookingId, holdExpiresAt: mine.holdExpiresAt }
     : null
 
   if (!stored || stored.flightId !== flightId) return { hold, storage: 'keep' }

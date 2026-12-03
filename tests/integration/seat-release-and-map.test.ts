@@ -88,5 +88,18 @@ describe.skipIf(!hasTestDatabase)('PrismaSeatInventoryRepository release and sea
       expect(state(seats[1].id)).toBe('mine')
       expect(state(seats[2].id)).toBe('available')
     })
+
+    test('exposes the active booking id only to the holder', async () => {
+      const { users, seats, flight } = await createBookingFixture(prisma)
+      const { bookingId } = await hold(seats[0].id, users[0].id)
+
+      const bookingIdFor = async (userId: string) => {
+        const { seats: views } = await getSeatMapUseCase(new FakeCurrentUser(userId), repository)(flight.id)
+        return views.find((view) => view.id === seats[0].id)?.bookingId
+      }
+
+      expect(await bookingIdFor(users[0].id)).toBe(bookingId)
+      expect(await bookingIdFor(users[1].id)).toBeNull()
+    })
   })
 })
