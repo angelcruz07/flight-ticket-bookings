@@ -1,6 +1,7 @@
 import type { ISeatInventoryRepository } from '@/src/booking/application/repositories/seat-inventory.repository.interface'
 import { ActiveHoldExistsError, SeatUnavailableError } from '@/src/booking/entities/errors/booking.errors'
 import type { Hold } from '@/src/booking/entities/models/hold'
+import type { SeatRecord } from '@/src/booking/entities/models/seat'
 import { Prisma, type PrismaClient } from '@/src/generated/prisma/client'
 
 // Seat timestamps are `timestamp(3)` without time zone and Prisma stores UTC,
@@ -12,7 +13,7 @@ const TRANSACTION_OPTIONS = { maxWait: 10_000, timeout: 10_000 }
 // Adapter: every transition is one conditional UPDATE decided by the database
 // clock. The row lock makes concurrent writers queue; the loser re-evaluates the
 // guard against the committed row, matches 0 rows and gets SeatUnavailableError.
-export class PrismaSeatInventoryRepository implements Pick<ISeatInventoryRepository, 'hold'> {
+export class PrismaSeatInventoryRepository implements ISeatInventoryRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
   async hold({ seatId, userId, holdSeconds }: { seatId: string; userId: string; holdSeconds: number }): Promise<Hold> {
@@ -69,5 +70,41 @@ export class PrismaSeatInventoryRepository implements Pick<ISeatInventoryReposit
 
       return { seatId, bookingId: booking.id, holdExpiresAt: claimed[0].holdExpiresAt }
     }, TRANSACTION_OPTIONS)
+  }
+
+  async release({ seatId, userId }: { seatId: string; userId: string }): Promise<boolean> {
+    return this.prisma.$transaction(async (tx) => {
+      const released = await tx.$executeRaw`
+        UPDATE "seat" SET status = 'AVAILABLE', "holderId" = NULL, "holdExpiresAt" = NULL
+        WHERE id = ${seatId} AND "holderId" = ${userId} AND status = 'HELD'`
+      if (released === 0) return false
+
+      await tx.$executeRaw`
+        UPDATE "booking" SET status = 'EXPIRED', "activeSeatId" = NULL, "updatedAt" = ${DB_NOW}
+        WHERE "activeSeatId" = ${seatId} AND status = 'PENDING'`
+      return true
+    }, TRANSACTION_OPTIONS)
+  }
+
+  // Raw rows plus the database clock; callers resolve expiry against `dbNow`.
+  async getSeatMap(flightId: string): Promise<{ seats: SeatRecord[]; dbNow: Date }> {
+    const [seats, [{ dbNow }]] = await Promise.all([
+      this.prisma.seat.findMany({
+        where: { flightId },
+        select: {
+          id: true,
+          flightId: true,
+          label: true,
+          row: true,
+          column: true,
+          status: true,
+          holderId: true,
+          holdExpiresAt: true
+        },
+        orderBy: [{ row: 'asc' }, { column: 'asc' }]
+      }),
+      this.prisma.$queryRaw<{ dbNow: Date }[]>`SELECT ${DB_NOW} AS "dbNow"`
+    ])
+    return { seats, dbNow }
   }
 }
