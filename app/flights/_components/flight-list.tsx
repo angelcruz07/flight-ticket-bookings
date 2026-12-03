@@ -1,6 +1,7 @@
 import { cacheLife, cacheTag } from 'next/cache'
 import { flightsContainer } from '@/src/flights/di/container'
 import { FlightCard } from './flight-card'
+import { FlightSnapshotWriter } from './flight-snapshot-writer'
 
 export async function FlightList() {
   'use cache'
@@ -19,12 +20,15 @@ export async function FlightList() {
   }
 
   return (
-    <ul className="grid gap-4">
-      {flights.map((flight) => (
-        <li key={flight.id}>
-          <FlightCard flight={flight} />
-        </li>
-      ))}
-    </ul>
+    <>
+      <FlightSnapshotWriter flights={flights} />
+      <ul className="grid gap-4">
+        {flights.map((flight) => (
+          <li key={flight.id}>
+            <FlightCard flight={flight} />
+          </li>
+        ))}
+      </ul>
+    </>
   )
 }
