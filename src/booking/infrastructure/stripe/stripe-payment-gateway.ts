@@ -1,4 +1,4 @@
-import type Stripe from 'stripe'
+import Stripe from 'stripe'
 import type { IPaymentGateway, PaymentEvent } from '@/src/booking/application/services/payment-gateway.interface'
 import { InvalidWebhookSignatureError } from '@/src/booking/entities/errors/booking.errors'
 
@@ -58,4 +58,9 @@ export class StripePaymentGateway implements IPaymentGateway {
     }
     return { id: event.id, type: event.type, kind: 'ignored' }
   }
+}
+
+// Keeps the SDK import inside this folder: the composition root only sees the port.
+export function createStripePaymentGateway(secretKey: string, webhookSecret?: string): StripePaymentGateway {
+  return new StripePaymentGateway(new Stripe(secretKey), webhookSecret)
 }

@@ -1,4 +1,3 @@
-import Stripe from 'stripe'
 import { z } from 'zod'
 import { authContainer } from '@/src/auth/di/container'
 import type { IPaymentGateway } from '@/src/booking/application/services/payment-gateway.interface'
@@ -12,7 +11,7 @@ import { revertPaymentUseCase } from '@/src/booking/application/use-cases/revert
 import { startPaymentUseCase } from '@/src/booking/application/use-cases/start-payment.use-case'
 import { PrismaBookingsRepository } from '@/src/booking/infrastructure/repositories/bookings.repository'
 import { PrismaSeatInventoryRepository } from '@/src/booking/infrastructure/repositories/seat-inventory.repository'
-import { StripePaymentGateway } from '@/src/booking/infrastructure/stripe/stripe-payment-gateway'
+import { createStripePaymentGateway } from '@/src/booking/infrastructure/stripe/stripe-payment-gateway'
 import { AuthCurrentUserProvider } from '@/src/booking/infrastructure/services/auth-current-user.provider'
 import { getBookingStatusController } from '@/src/booking/interface-adapters/controllers/get-booking-status.controller'
 import { getCheckoutController } from '@/src/booking/interface-adapters/controllers/get-checkout.controller'
@@ -41,7 +40,7 @@ function getStripeGateway(): IPaymentGateway {
     const { STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET } = z
       .object({ STRIPE_SECRET_KEY: z.string().min(1), STRIPE_WEBHOOK_SECRET: z.string().min(1).optional() })
       .parse(process.env)
-    stripeGateway = new StripePaymentGateway(new Stripe(STRIPE_SECRET_KEY), STRIPE_WEBHOOK_SECRET)
+    stripeGateway = createStripePaymentGateway(STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET)
   }
   return stripeGateway
 }
