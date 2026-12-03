@@ -1,4 +1,5 @@
 import { LockSimpleIcon, SeatIcon } from '@phosphor-icons/react/ssr'
+import Link from 'next/link'
 import type { ServerHold } from '@/app/_lib/reconcile-hold'
 import { formatPrice } from '../_lib/format'
 import type { SeatMapFlight } from './seat-map'
@@ -16,6 +17,9 @@ interface HoldPanelProps {
 
 const SECONDARY_BUTTON =
   'press rounded-full border border-white/15 px-5 py-2.5 text-sm font-medium text-slate-200 transition-colors hover:border-white/30 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sodium'
+
+const PRIMARY_BUTTON =
+  'press rounded-full bg-sodium px-5 py-3 text-center text-sm font-semibold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
 
 export function HoldPanel({ flight, hold, serverNow, online, busy, onRelease, onExpire }: HoldPanelProps) {
   const price = formatPrice(flight.priceCents, flight.currency)
@@ -42,17 +46,18 @@ export function HoldPanel({ flight, hold, serverNow, online, busy, onRelease, on
           )}
 
           <div className="grid gap-3">
-            <button
-              type="button"
-              disabled
-              aria-disabled
-              className="rounded-full bg-sodium px-5 py-3 text-sm font-semibold text-ink opacity-40"
-            >
-              Continue to checkout
-            </button>
-            <p className="text-center text-xs text-slate-500">
-              {online ? 'Online payment opens in the next release.' : 'Payment needs a connection.'}
-            </p>
+            {online && hold.bookingId ? (
+              <Link href={`/checkout/${hold.bookingId}`} className={PRIMARY_BUTTON}>
+                {hold.holdExpiresAt ? 'Continue to checkout' : 'Resume payment'}
+              </Link>
+            ) : (
+              <>
+                <button type="button" disabled aria-disabled className={`${PRIMARY_BUTTON} opacity-40`}>
+                  Continue to checkout
+                </button>
+                <p className="text-center text-xs text-slate-500">Payment needs a connection.</p>
+              </>
+            )}
             {hold.holdExpiresAt ? (
               <button type="button" onClick={onRelease} disabled={!online || busy} className={SECONDARY_BUTTON}>
                 Release seat
