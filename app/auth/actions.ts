@@ -8,6 +8,7 @@ import {
   UserAlreadyExistsError
 } from '@/src/auth/entities/errors/auth.errors'
 import { InputParseError } from '@/src/shared/entities/errors/common.errors'
+import { safeReturnPath } from '@/app/_lib/return-path'
 
 export type AuthFormState = {
   error?: string
@@ -33,7 +34,7 @@ export async function signUp(_prev: AuthFormState, formData: FormData): Promise<
     return { error: 'Something went wrong. Please try again.' }
   }
 
-  redirect('/')
+  redirect(safeReturnPath(formData.get('returnTo')))
 }
 
 export async function signIn(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
@@ -53,7 +54,7 @@ export async function signIn(_prev: AuthFormState, formData: FormData): Promise<
     return { error: 'Something went wrong. Please try again.' }
   }
 
-  redirect('/')
+  redirect(safeReturnPath(formData.get('returnTo')))
 }
 
 export async function signOut(): Promise<void> {

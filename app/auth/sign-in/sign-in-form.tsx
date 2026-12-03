@@ -1,7 +1,9 @@
 'use client'
 
 import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
 import { useActionState } from 'react'
+import { authHref } from '@/app/_lib/return-path'
 import { signIn, type AuthFormState } from '@/app/auth/actions'
 import { FormError } from '../_components/form-error'
 import { GuestLink } from '../_components/guest-link'
@@ -12,6 +14,7 @@ const initialState: AuthFormState = {}
 
 export function SignInForm() {
   const [state, formAction, pending] = useActionState(signIn, initialState)
+  const returnTo = useSearchParams().get('returnTo')
 
   return (
     <>
@@ -20,6 +23,7 @@ export function SignInForm() {
       <p className="mt-2 text-sm text-slate-400">Your held seats and bookings will be waiting.</p>
 
       <form action={formAction} noValidate className="mt-7 flex flex-col gap-5">
+        {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}
         <FormError message={state.error} />
         <TextField name="email" label="Email" type="email" autoComplete="email" error={state.fieldErrors?.email?.[0]} />
         <TextField
@@ -35,7 +39,7 @@ export function SignInForm() {
       <p className="mt-6 text-center text-sm text-slate-400">
         No account?{' '}
         <Link
-          href="/auth/sign-up"
+          href={authHref('/auth/sign-up', returnTo)}
           className="rounded font-medium text-sodium underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sodium"
         >
           Create one

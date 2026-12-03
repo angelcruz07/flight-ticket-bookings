@@ -1,6 +1,6 @@
-import Link from 'next/link'
 import { signOut } from '@/app/auth/actions'
 import { authContainer } from '@/src/auth/di/container'
+import { SignInLink } from './sign-in-link'
 
 const linkClass =
   'font-mono text-xs uppercase tracking-widest text-slate-400 transition-colors hover:text-slate-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sodium'
@@ -11,9 +11,7 @@ export async function SessionNav() {
 
   if (!current) {
     return (
-      <Link href="/auth/sign-in" className={linkClass}>
-        Sign in
-      </Link>
+      <SignInLink className={linkClass} />
     )
   }
 
@@ -21,9 +19,7 @@ export async function SessionNav() {
     return (
       <div className="flex items-center gap-3 font-mono text-xs uppercase tracking-widest">
         <span className="text-slate-500">Guest</span>
-        <Link href="/auth/sign-in" className={linkClass}>
-          Sign in
-        </Link>
+        <SignInLink className={linkClass} />
       </div>
     )
   }

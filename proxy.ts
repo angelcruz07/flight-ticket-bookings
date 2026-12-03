@@ -13,7 +13,9 @@ export function proxy(request: NextRequest) {
   const hasSession = Boolean(getSessionCookie(request))
 
   if (!hasSession && protectedRoutes.some((route) => pathname.startsWith(route))) {
-    return NextResponse.redirect(new URL('/auth/sign-in', request.url))
+    const signIn = new URL('/auth/sign-in', request.url)
+    signIn.searchParams.set('returnTo', `${pathname}${request.nextUrl.search}`)
+    return NextResponse.redirect(signIn)
   }
 
   return NextResponse.next()

@@ -9,7 +9,10 @@ export default function SignInPage() {
       <Suspense fallback={null}>
         <RedirectIfSignedIn />
       </Suspense>
-      <SignInForm />
+      {/* The form reads ?returnTo, a request-time value under cacheComponents. */}
+      <Suspense fallback={null}>
+        <SignInForm />
+      </Suspense>
     </AuthShell>
   )
 }

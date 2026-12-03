@@ -1,7 +1,9 @@
 'use client'
 
 import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
 import { useActionState } from 'react'
+import { authHref } from '@/app/_lib/return-path'
 import { signUp, type AuthFormState } from '@/app/auth/actions'
 import { FormError } from '../_components/form-error'
 import { GuestLink } from '../_components/guest-link'
@@ -12,6 +14,7 @@ const initialState: AuthFormState = {}
 
 export function SignUpForm() {
   const [state, formAction, pending] = useActionState(signUp, initialState)
+  const returnTo = useSearchParams().get('returnTo')
   const errorFor = (field: string) => state.fieldErrors?.[field]?.[0]
 
   return (
@@ -21,6 +24,7 @@ export function SignUpForm() {
       <p className="mt-2 text-sm text-slate-400">Any seat you are holding as a guest moves to your account.</p>
 
       <form action={formAction} noValidate className="mt-7 flex flex-col gap-5">
+        {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}
         <FormError message={state.error} />
         <TextField name="name" label="Name" autoComplete="name" error={errorFor('name')} />
         <TextField name="email" label="Email" type="email" autoComplete="email" error={errorFor('email')} />
@@ -44,7 +48,7 @@ export function SignUpForm() {
       <p className="mt-6 text-center text-sm text-slate-400">
         Already have an account?{' '}
         <Link
-          href="/auth/sign-in"
+          href={authHref('/auth/sign-in', returnTo)}
           className="rounded font-medium text-sodium underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sodium"
         >
           Sign in
