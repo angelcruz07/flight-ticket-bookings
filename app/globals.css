@@ -81,3 +81,23 @@
     transform: none;
   }
 }
+
+/* Held-by-others seats: a diagonal hatch so the state does not depend on color alone. */
+.seat-hatch {
+  background-color: rgb(255 255 255 / 0.02);
+  background-image: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.07) 0 3px, transparent 3px 7px);
+}
+
+/* Cabin rows settle in once, front to back. Seat state changes afterwards do not replay it. */
+@keyframes seat-row-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .seat-row {
+    animation: seat-row-rise 380ms var(--ease-out-strong) backwards;
+    animation-delay: calc(var(--row, 0) * 45ms);
+  }
+}

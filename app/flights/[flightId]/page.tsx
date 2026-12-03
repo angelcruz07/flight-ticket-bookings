@@ -33,7 +33,7 @@ async function FlightDetail({ params }: { params: PageProps<'/flights/[flightId]
     <div className="grid gap-6">
       <FlightHeader flight={flight} />
       <Suspense fallback={<SeatMapSkeleton />}>
-        <SeatMapSection flightId={flight.id} />
+        <SeatMapSection flight={flight} />
       </Suspense>
     </div>
   )
