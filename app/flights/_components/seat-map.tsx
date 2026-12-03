@@ -93,8 +93,11 @@ export function SeatMap({ flight, seats, serverNow }: SeatMapProps) {
         () => (action === 'hold' ? holdSeatAction(seat.id) : releaseHoldAction(seat.id)),
         { waitForOnline: createConnectionWatcher(window), onReconnect: () => router.refresh() }
       )
-      // The server actions already refresh the route, so outcomes never need a second refresh here.
+      // The server actions already refresh the route. A first hold may also create the guest session,
+      // and that in-action refresh still renders with the old (cookie-less) request, so the new seat
+      // would look taken by someone else. Refreshing once more here reads the new session cookie.
       if (result.ok) {
+        if (action === 'hold') router.refresh()
         if (action === 'hold' && result.data && 'bookingId' in result.data) {
           writeHoldSnapshot(
             window.localStorage,
