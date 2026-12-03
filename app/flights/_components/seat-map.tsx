@@ -151,7 +151,7 @@ export function SeatMap({ flight, seats, serverNow }: SeatMapProps) {
 
           <div
             aria-hidden
-            className="mb-3 grid grid-cols-[repeat(3,3rem)_1.5rem_repeat(3,3rem)] justify-center gap-x-1.5 text-center font-mono text-[10px] text-slate-600 sm:grid-cols-[repeat(3,3.5rem)_1.75rem_repeat(3,3.5rem)]"
+            className="mb-3 grid grid-cols-[repeat(3,3rem)_1.5rem_repeat(3,3rem)] justify-center gap-x-1.5 text-center font-mono text-[10px] text-slate-500 sm:grid-cols-[repeat(3,3.5rem)_1.75rem_repeat(3,3.5rem)]"
           >
             {LEFT_COLUMNS.map((column) => (
               <span key={column}>{column}</span>
@@ -172,7 +172,7 @@ export function SeatMap({ flight, seats, serverNow }: SeatMapProps) {
                 className="seat-row grid grid-cols-[repeat(3,3rem)_1.5rem_repeat(3,3rem)] items-center justify-center gap-x-1.5 sm:grid-cols-[repeat(3,3.5rem)_1.75rem_repeat(3,3.5rem)]"
               >
                 {LEFT_COLUMNS.map((column) => renderSeat(bySeat, column))}
-                <span aria-hidden className="text-center font-mono text-[10px] text-slate-600">
+                <span aria-hidden className="text-center font-mono text-[10px] text-slate-500">
                   {row}
                 </span>
                 {RIGHT_COLUMNS.map((column) => renderSeat(bySeat, column))}
