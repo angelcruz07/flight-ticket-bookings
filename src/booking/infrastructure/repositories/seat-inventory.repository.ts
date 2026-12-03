@@ -86,6 +86,54 @@ export class PrismaSeatInventoryRepository implements ISeatInventoryRepository {
     }, TRANSACTION_OPTIONS)
   }
 
+  async markPaymentPending({ bookingId, userId }: { bookingId: string; userId: string }): Promise<boolean> {
+    const started = await this.prisma.$executeRaw`
+      UPDATE "seat" s SET status = 'PAYMENT_PENDING'
+      FROM "booking" b
+      WHERE b.id = ${bookingId} AND b."userId" = ${userId} AND b.status = 'PENDING'
+        AND s.id = b."seatId" AND s.status = 'HELD' AND s."holderId" = ${userId}
+        AND s."holdExpiresAt" > ${DB_NOW}`
+    if (started > 0) return true
+
+    // Double submit: already PAYMENT_PENDING for the same user and booking.
+    const alreadyPending = await this.prisma.$queryRaw<{ id: string }[]>`
+      SELECT s.id FROM "seat" s JOIN "booking" b ON b."seatId" = s.id
+      WHERE b.id = ${bookingId} AND b."userId" = ${userId} AND b.status = 'PENDING'
+        AND s.status = 'PAYMENT_PENDING' AND s."holderId" = ${userId}`
+    return alreadyPending.length > 0
+  }
+
+  async revertPayment({ bookingId, userId }: { bookingId: string; userId: string }): Promise<'reverted' | 'expired' | 'ignored'> {
+    // Both statements share the guard: the payment is still unpaid and the user
+    // still owns the PAYMENT_PENDING seat. A webhook that won the race changed
+    // seat/payment state, so the guard matches nothing.
+    return this.prisma.$transaction(async (tx) => {
+      const reverted = await tx.$executeRaw`
+        UPDATE "seat" s SET status = 'HELD'
+        FROM "booking" b, "payment" p
+        WHERE b.id = ${bookingId} AND b."userId" = ${userId} AND b.status = 'PENDING'
+          AND p."bookingId" = b.id AND p.status = 'REQUIRES_PAYMENT'
+          AND s.id = b."seatId" AND s.status = 'PAYMENT_PENDING' AND s."holderId" = ${userId}
+          AND s."holdExpiresAt" > ${DB_NOW}`
+      if (reverted > 0) return 'reverted' as const
+
+      // The original hold ran out while paying: free the seat instead of leaving it stuck.
+      const expired = await tx.$executeRaw`
+        UPDATE "seat" s SET status = 'AVAILABLE', "holderId" = NULL, "holdExpiresAt" = NULL
+        FROM "booking" b, "payment" p
+        WHERE b.id = ${bookingId} AND b."userId" = ${userId} AND b.status = 'PENDING'
+          AND p."bookingId" = b.id AND p.status = 'REQUIRES_PAYMENT'
+          AND s.id = b."seatId" AND s.status = 'PAYMENT_PENDING' AND s."holderId" = ${userId}
+          AND s."holdExpiresAt" <= ${DB_NOW}`
+      if (expired === 0) return 'ignored' as const
+
+      await tx.$executeRaw`
+        UPDATE "booking" SET status = 'EXPIRED', "activeSeatId" = NULL, "updatedAt" = ${DB_NOW}
+        WHERE id = ${bookingId} AND status = 'PENDING'`
+      return 'expired' as const
+    }, TRANSACTION_OPTIONS)
+  }
+
   // Raw rows plus the database clock; callers resolve expiry against `dbNow`.
   async getSeatMap(flightId: string): Promise<{ seats: SeatRecord[]; dbNow: Date }> {
     const [seats, [{ dbNow }]] = await Promise.all([

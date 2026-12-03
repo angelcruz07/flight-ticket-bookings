@@ -1,0 +1,23 @@
+import type { IPaymentGateway } from '@/src/booking/application/services/payment-gateway.interface'
+
+type CreateInput = Parameters<IPaymentGateway['createPaymentIntent']>[0]
+
+// Mimics the provider's idempotency: the same key returns the same intent.
+export class FakePaymentGateway implements IPaymentGateway {
+  readonly created: CreateInput[] = []
+  private readonly intents = new Map<string, { id: string; clientSecret: string }>()
+
+  async createPaymentIntent(input: CreateInput): Promise<{ id: string; clientSecret: string }> {
+    this.created.push(input)
+    const existing = this.intents.get(input.idempotencyKey)
+    if (existing) return existing
+    const id = `pi_fake_${this.intents.size + 1}`
+    const intent = { id, clientSecret: `${id}_secret_fake` }
+    this.intents.set(input.idempotencyKey, intent)
+    return intent
+  }
+
+  async getClientSecret(paymentIntentId: string): Promise<string> {
+    return `${paymentIntentId}_secret_fake`
+  }
+}

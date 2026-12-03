@@ -71,6 +71,34 @@ export class FakeSeatInventory implements ISeatInventoryRepository {
     return true
   }
 
+  async markPaymentPending({ bookingId, userId }: { bookingId: string; userId: string }): Promise<boolean> {
+    const booking = this.bookings.find((candidate) => candidate.id === bookingId)
+    if (!booking || booking.userId !== userId || booking.status !== 'PENDING') return false
+    const seat = this.seat(booking.seatId)
+    if (seat.holderId !== userId) return false
+    if (seat.status === 'PAYMENT_PENDING') return true
+    if (seat.status !== 'HELD' || this.isExpired(seat)) return false
+    seat.status = 'PAYMENT_PENDING'
+    return true
+  }
+
+  async revertPayment({ bookingId, userId }: { bookingId: string; userId: string }): Promise<'reverted' | 'expired' | 'ignored'> {
+    const booking = this.bookings.find((candidate) => candidate.id === bookingId)
+    if (!booking || booking.userId !== userId || booking.status !== 'PENDING') return 'ignored'
+    const seat = this.seat(booking.seatId)
+    if (seat.status !== 'PAYMENT_PENDING' || seat.holderId !== userId) return 'ignored'
+
+    if (this.isExpired(seat)) {
+      seat.status = 'AVAILABLE'
+      seat.holderId = null
+      seat.holdExpiresAt = null
+      booking.status = 'EXPIRED'
+      return 'expired'
+    }
+    seat.status = 'HELD'
+    return 'reverted'
+  }
+
   async getSeatMap(flightId: string): Promise<{ seats: SeatRecord[]; dbNow: Date }> {
     return { seats: this.seats.filter((seat) => seat.flightId === flightId).map((seat) => ({ ...seat })), dbNow: this.now }
   }

@@ -15,6 +15,22 @@ export interface ISeatInventoryRepository {
   /** Releases the user's own HELD seat. Returns false when nothing was released. */
   release(input: { seatId: string; userId: string }): Promise<boolean>
 
+  /**
+   * Moves the user's unexpired HELD seat of a booking to PAYMENT_PENDING so the
+   * hold timer stops applying. Idempotent when it is already PAYMENT_PENDING.
+   * Returns false when the hold expired or does not belong to the user.
+   */
+  markPaymentPending(input: { bookingId: string; userId: string }): Promise<boolean>
+
+  /**
+   * Moves the user's PAYMENT_PENDING seat back to HELD keeping the ORIGINAL
+   * expiry (a revert never extends a hold).
+   * - 'reverted': the seat is HELD again.
+   * - 'expired': the original hold had already run out; the seat was released.
+   * - 'ignored': nothing to revert (not the holder, already SOLD or released).
+   */
+  revertPayment(input: { bookingId: string; userId: string }): Promise<'reverted' | 'expired' | 'ignored'>
+
   /** Raw seat rows plus the database clock used to resolve expired holds. */
   getSeatMap(flightId: string): Promise<{ seats: SeatRecord[]; dbNow: Date }>
 }
