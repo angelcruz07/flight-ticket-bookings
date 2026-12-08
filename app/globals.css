@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @theme {
   --color-ink: #070b14;
@@ -6,6 +6,81 @@
   --color-sodium: #f5a524;
   --color-sodium-soft: #fcd48a;
   --color-signal: #5eead4;
+  --color-paper: #f4efe4;
+  --color-paper-muted: #6b6458;
+}
+
+/* Landing hero: night sky, horizon and a runway seen in perspective. */
+.night-sky {
+  background-color: #070b14;
+  background-image:
+    radial-gradient(1.2px 1.2px at 8% 14%, white, transparent),
+    radial-gradient(1px 1px at 18% 30%, rgb(255 255 255 / 0.65), transparent),
+    radial-gradient(1.4px 1.4px at 31% 12%, white, transparent),
+    radial-gradient(1px 1px at 46% 24%, rgb(255 255 255 / 0.5), transparent),
+    radial-gradient(1.2px 1.2px at 62% 9%, white, transparent),
+    radial-gradient(1px 1px at 74% 20%, rgb(255 255 255 / 0.55), transparent),
+    radial-gradient(1.5px 1.5px at 88% 15%, white, transparent),
+    radial-gradient(1px 1px at 22% 46%, rgb(255 255 255 / 0.35), transparent),
+    radial-gradient(1px 1px at 70% 38%, rgb(255 255 255 / 0.4), transparent),
+    radial-gradient(80% 55% at 78% 0%, rgb(90 120 190 / 0.2), transparent 58%),
+    radial-gradient(
+      70% 42% at 50% 112%,
+      rgb(245 165 36 / 0.32),
+      transparent 64%
+    ),
+    linear-gradient(180deg, #050814 0%, #0c1428 52%, #1a140e 100%);
+}
+
+.night-runway {
+  position: absolute;
+  bottom: -18%;
+  left: 50%;
+  width: min(46rem, 92vw);
+  height: 14rem;
+  pointer-events: none;
+  transform: translateX(-50%) perspective(140px) rotateX(62deg);
+  background:
+    linear-gradient(
+      90deg,
+      transparent 0 45%,
+      rgb(252 212 138 / 0.8) 45% 46.2%,
+      transparent 46.2% 53.8%,
+      rgb(252 212 138 / 0.8) 53.8% 55%,
+      transparent 55%
+    ),
+    repeating-linear-gradient(
+      180deg,
+      rgb(255 255 255 / 0.7) 0 12px,
+      transparent 12px 26px
+    );
+  opacity: 0.45;
+  mask-image: linear-gradient(
+    180deg,
+    transparent,
+    black 28%,
+    black 72%,
+    transparent
+  );
+}
+
+@keyframes hero-drift {
+  from {
+    transform: translate3d(0, 0, 0) rotate(-12deg);
+  }
+  to {
+    transform: translate3d(-36px, 18px, 0) rotate(-6deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  .hero-aircraft {
+    animation: hero-drift 8s ease-in-out infinite alternate;
+  }
 }
 
 /* Frosted panel used by the flights area. Falls back to a solid surface
@@ -41,7 +116,10 @@
 /* Six seats plus an aisle. Columns shrink on a phone and lock to the fuselage from sm up. */
 .cabin-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(2.25rem, 1fr)) minmax(0.75rem, 1.15rem) repeat(3, minmax(2.25rem, 1fr));
+  grid-template-columns: repeat(3, minmax(2.25rem, 1fr)) minmax(
+      0.75rem,
+      1.15rem
+    ) repeat(3, minmax(2.25rem, 1fr));
   column-gap: 0.25rem;
 }
 
@@ -63,7 +141,8 @@
   border-bottom: 0;
   border-left: 0;
   border-radius: 0;
-  padding: 0.875rem max(1rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom))
+  padding: 0.875rem max(1rem, env(safe-area-inset-right))
+    max(0.75rem, env(safe-area-inset-bottom))
     max(1rem, env(safe-area-inset-left));
   background: rgb(13 20 36 / 0.96);
   box-shadow: 0 -20px 50px -28px rgb(0 0 0 / 0.9);
@@ -156,7 +235,11 @@
 /* Held-by-others seats: a diagonal hatch so the state does not depend on color alone. */
 .seat-hatch {
   background-color: rgb(255 255 255 / 0.02);
-  background-image: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.07) 0 3px, transparent 3px 7px);
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgb(255 255 255 / 0.07) 0 3px,
+    transparent 3px 7px
+  );
 }
 
 /* Cabin rows settle in once, front to back. Seat state changes afterwards do not replay it. */
@@ -177,7 +260,11 @@
 .auth-visual {
   background-image:
     linear-gradient(180deg, rgb(7 11 20 / 0) 40%, rgb(7 11 20 / 0.75)),
-    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 44px);
+    repeating-linear-gradient(
+      0deg,
+      rgb(255 255 255 / 0.035) 0 1px,
+      transparent 1px 44px
+    );
 }
 .auth-visual-glow {
   position: absolute;
@@ -185,7 +272,11 @@
   width: 420px;
   height: 420px;
   border-radius: 9999px;
-  background: radial-gradient(closest-side, rgb(245 165 36 / 0.32), transparent);
+  background: radial-gradient(
+    closest-side,
+    rgb(245 165 36 / 0.32),
+    transparent
+  );
   filter: blur(8px);
 }
 .auth-route {

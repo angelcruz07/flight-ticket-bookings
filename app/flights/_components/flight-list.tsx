@@ -1,15 +1,20 @@
-import { cacheLife, cacheTag } from 'next/cache'
-import { flightsContainer } from '@/src/flights/di/container'
+import Link from 'next/link'
+import { filterFlights } from '../_lib/filter-flights'
+import { getCachedFlights } from '../_lib/get-cached-flights'
 import { FlightCard } from './flight-card'
 import { FlightSnapshotWriter } from './flight-snapshot-writer'
 
-export async function FlightList() {
-  'use cache'
-  cacheTag('flights')
-  cacheLife('hours')
-
-  // The catalog holds no seat state, so it is safe to cache.
-  const flights = await flightsContainer.listFlightsController()
+export async function FlightList({
+  from = '',
+  to = '',
+  date = ''
+}: {
+  from?: string
+  to?: string
+  date?: string
+}) {
+  const flights = await getCachedFlights()
+  const visible = filterFlights(flights, { from, to, date })
 
   if (flights.length === 0) {
     return (
@@ -22,13 +27,26 @@ export async function FlightList() {
   return (
     <>
       <FlightSnapshotWriter flights={flights} />
-      <ul className="grid gap-4">
-        {flights.map((flight) => (
-          <li key={flight.id}>
-            <FlightCard flight={flight} />
-          </li>
-        ))}
-      </ul>
+      {visible.length === 0 ? (
+        <div className="glass-panel rounded-2xl p-8 text-center">
+          <p className="text-slate-300">
+            Ninguna salida coincide con esa búsqueda.
+          </p>
+          <Link
+            href="/flights"
+            className="mt-4 inline-block font-mono text-xs uppercase tracking-widest text-sodium hover:text-sodium-soft focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sodium">
+            Ver todas las salidas
+          </Link>
+        </div>
+      ) : (
+        <ul className="grid gap-4">
+          {visible.map((flight) => (
+            <li key={flight.id}>
+              <FlightCard flight={flight} />
+            </li>
+          ))}
+        </ul>
+      )}
     </>
   )
 }
