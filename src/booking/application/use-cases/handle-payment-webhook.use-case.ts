@@ -9,17 +9,28 @@ export type WebhookOutcome = SettleResult | 'ignored'
 // Everything but a bad signature resolves to an outcome so the provider gets a
 // 2xx and stops retrying.
 export const handlePaymentWebhookUseCase =
-  (gateway: IPaymentGateway, bookings: IBookingsRepository) =>
+  (
+    gateway: IPaymentGateway,
+    bookings: IBookingsRepository,
+    // Settlement is idempotent. Delivery still runs on a replay so a mail
+    // failure can be retried; the mailer claims the send and will not double-send.
+    deliverTicket: (paymentIntentId: string) => Promise<void> = async () => {}
+  ) =>
   async ({ rawBody, signature }: { rawBody: string; signature: string }): Promise<WebhookOutcome> => {
     const event = await gateway.parseWebhookEvent(rawBody, signature)
     if (event.kind === 'ignored' || !event.paymentIntentId) return 'ignored'
 
-    const input = { eventId: event.id, eventType: event.type, paymentIntentId: event.paymentIntentId }
+    const paymentIntentId = event.paymentIntentId
+    const input = { eventId: event.id, eventType: event.type, paymentIntentId }
     const outcome = event.kind === 'succeeded' ? await bookings.settleSucceeded(input) : await bookings.settleFailed(input)
 
     if (outcome === 'seat-lost') {
       // Refunds are out of scope: surface it so it can be handled by hand.
-      console.error(`Payment ${event.paymentIntentId} succeeded but its seat was no longer reserved for the buyer`)
+      console.error(`Payment ${paymentIntentId} succeeded but its seat was no longer reserved for the buyer`)
+    }
+
+    if (event.kind === 'succeeded' && (outcome === 'settled' || outcome === 'duplicate')) {
+      await deliverTicket(paymentIntentId)
     }
     return outcome
   }

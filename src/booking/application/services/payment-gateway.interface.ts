@@ -11,7 +11,14 @@ export interface IPaymentGateway {
     metadata: { bookingId: string; seatId: string; userId: string }
   }): Promise<{ id: string; clientSecret: string }>
 
-  getClientSecret(paymentIntentId: string): Promise<string>
+  /**
+   * Reads an existing intent. `succeeded` and `canceled` are terminal: their
+   * client secret cannot initialize a payment form.
+   */
+  retrievePaymentIntent(paymentIntentId: string): Promise<{
+    clientSecret: string
+    state: PaymentIntentState
+  }>
 
   /**
    * Verifies the signature of a raw webhook body and normalizes the event.
@@ -19,6 +26,8 @@ export interface IPaymentGateway {
    */
   parseWebhookEvent(rawBody: string, signature: string): Promise<PaymentEvent>
 }
+
+export type PaymentIntentState = 'open' | 'succeeded' | 'canceled'
 
 export type PaymentEvent = {
   id: string

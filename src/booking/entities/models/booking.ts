@@ -16,7 +16,11 @@ export interface BookingDetails {
   destination: string
   amountCents: number
   currency: string
+  // Inbox a guest gave us for the boarding pass. Null uses the account email.
+  passengerEmail: string | null
   status: BookingStatus
+  // Set once the boarding-pass email is claimed; null until then.
+  ticketSentAt: Date | null
   payment: { paymentIntentId: string; status: PaymentStatus } | null
   // Database clock at read time, so clients can run a skew-safe countdown.
   dbNow: Date

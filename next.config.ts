@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Nodemailer is a Node server dependency; keep it out of the client bundle.
+  serverExternalPackages: ['nodemailer'],
   experimental: {
     agentFeedback: true,
     agentUpgrade: "security",

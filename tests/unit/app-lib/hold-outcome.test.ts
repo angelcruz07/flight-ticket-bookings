@@ -11,7 +11,7 @@ describe('describeOutcome', () => {
   test('seat taken: toast, refresh to show the truth, never retry', () => {
     const feedback = describeOutcome('hold', fail('SEAT_UNAVAILABLE'))
     expect(feedback.toast?.tone).toBe('warning')
-    expect(feedback.toast?.title).toBe('That seat was just taken')
+    expect(feedback.toast?.title).toBe('Ese asiento acaba de ocuparse')
     expect(feedback.refresh).toBe(true)
     expect(feedback.retry).toBe(false)
     expect(feedback.redirectTo).toBeNull()
@@ -20,7 +20,7 @@ describe('describeOutcome', () => {
   test('active hold exists: toast offers a release action', () => {
     const feedback = describeOutcome('hold', fail('ACTIVE_HOLD_EXISTS'))
     expect(feedback.toast?.action).toBe('release-current-hold')
-    expect(feedback.toast?.title).toBe('You already hold a seat')
+    expect(feedback.toast?.title).toBe('Ya tienes un asiento reservado')
     expect(feedback.retry).toBe(false)
   })
 
@@ -35,7 +35,7 @@ describe('describeOutcome', () => {
   test('offline: no request is made and the user is told a connection is needed', () => {
     const feedback = describeOutcome('hold', { kind: 'offline' })
     expect(feedback.sendRequest).toBe(false)
-    expect(feedback.toast?.title).toBe('Connection needed')
+    expect(feedback.toast?.title).toBe('Se necesita conexión')
     expect(feedback.refresh).toBe(false)
     expect(feedback.redirectTo).toBeNull()
   })
@@ -47,26 +47,26 @@ describe('describeOutcome', () => {
   test('network failure after retries: error toast, no refresh', () => {
     const feedback = describeOutcome('hold', { kind: 'network-failure' })
     expect(feedback.toast?.tone).toBe('error')
-    expect(feedback.toast?.title).toBe('We could not reach the server')
+    expect(feedback.toast?.title).toBe('No pudimos contactar al servidor')
     expect(feedback.refresh).toBe(false)
   })
 
   test('hold success confirms and refreshes', () => {
     const feedback = describeOutcome('hold', { kind: 'result', result: ok })
     expect(feedback.toast?.tone).toBe('success')
-    expect(feedback.toast?.title).toBe('Seat held')
+    expect(feedback.toast?.title).toBe('Asiento reservado')
     expect(feedback.refresh).toBe(true)
   })
 
   test('release success confirms and refreshes', () => {
     const feedback = describeOutcome('release', { kind: 'result', result: ok })
-    expect(feedback.toast?.title).toBe('Seat released')
+    expect(feedback.toast?.title).toBe('Asiento liberado')
     expect(feedback.refresh).toBe(true)
   })
 
   test('release during payment explains why it is not possible', () => {
     const feedback = describeOutcome('release', fail('HOLD_NOT_RELEASABLE'))
-    expect(feedback.toast?.title).toBe('This seat cannot be released')
+    expect(feedback.toast?.title).toBe('Este asiento no se puede liberar')
     expect(feedback.refresh).toBe(true)
   })
 

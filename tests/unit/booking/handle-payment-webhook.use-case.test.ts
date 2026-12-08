@@ -7,11 +7,14 @@ import { FakePaymentGateway } from '../../fakes/fake-payment-gateway'
 
 const PI = 'pi_test_1'
 
-function setup(overrides: Parameters<typeof makeBooking>[0] = {}) {
+function setup(
+  overrides: Parameters<typeof makeBooking>[0] = {},
+  deliverTicket: (paymentIntentId: string) => Promise<void> = async () => {}
+) {
   const bookings = new FakeBookings([
     makeBooking({ seatStatus: 'PAYMENT_PENDING', payment: { paymentIntentId: PI, status: 'REQUIRES_PAYMENT' }, ...overrides })
   ])
-  const handle = handlePaymentWebhookUseCase(new FakePaymentGateway(), bookings)
+  const handle = handlePaymentWebhookUseCase(new FakePaymentGateway(), bookings, deliverTicket)
   const send = (event: PaymentEvent, signature = 'valid') => handle({ rawBody: JSON.stringify(event), signature })
   return { bookings, send, booking: () => bookings.bookings[0] }
 }
@@ -75,6 +78,35 @@ describe('handlePaymentWebhookUseCase', () => {
 
     expect(await send(succeeded())).toBe('settled')
     expect(booking()).toMatchObject({ seatStatus: 'SOLD', status: 'CONFIRMED' })
+  })
+
+  test('a succeeded payment asks for the boarding pass, including a replay', async () => {
+    const sent: string[] = []
+    const { send } = setup({}, async (paymentIntentId) => {
+      sent.push(paymentIntentId)
+    })
+
+    await send(succeeded('evt_mail'))
+    expect(await send(succeeded('evt_mail'))).toBe('duplicate')
+    expect(sent).toEqual([PI, PI])
+  })
+
+  test('a failed payment does not send a boarding pass', async () => {
+    const sent: string[] = []
+    const { send } = setup({}, async (paymentIntentId) => {
+      sent.push(paymentIntentId)
+    })
+
+    await send(failed())
+    expect(sent).toEqual([])
+  })
+
+  test('a mail failure bubbles so the provider retries', async () => {
+    const { send } = setup({}, async () => {
+      throw new Error('smtp down')
+    })
+
+    await expect(send(succeeded())).rejects.toThrow('smtp down')
   })
 
   test('a paid seat that is no longer ours fails the booking, logs, and does not throw', async () => {

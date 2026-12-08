@@ -17,6 +17,8 @@ export type CheckoutDTO = {
   holdExpiresAt: string | null
   serverNow: string
   seatStatus: 'HELD' | 'PAYMENT_PENDING'
+  passengerEmail: string | null
+  askForEmail: boolean
 }
 
 export type IGetCheckoutController = ReturnType<typeof getCheckoutController>

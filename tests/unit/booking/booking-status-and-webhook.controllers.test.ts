@@ -23,8 +23,45 @@ describe('getBookingStatusController', () => {
   test('returns the status of the owner booking', async () => {
     expect(await setup('user-a')({ bookingId: BOOKING_ID })).toEqual({
       ok: true,
-      data: { bookingId: BOOKING_ID, status: 'CONFIRMED', seatLabel: '3C', flightCode: 'FB100' }
+      data: {
+        bookingId: BOOKING_ID,
+        status: 'CONFIRMED',
+        seatLabel: '3C',
+        flightCode: 'FB100',
+        ticketEmailed: false,
+        needsEmail: false
+      }
     })
+  })
+
+  test('asks a guest who has not left an email', async () => {
+    const controller = getBookingStatusController(
+      getBookingStatusUseCase(
+        new FakeCurrentUser('user-a', true),
+        new FakeBookings([makeBooking({ id: BOOKING_ID, status: 'CONFIRMED' })])
+      )
+    )
+
+    const result = await controller({ bookingId: BOOKING_ID })
+    expect(result.ok && result.data.needsEmail).toBe(true)
+  })
+
+  test('reports when the boarding pass email was sent', async () => {
+    const controller = getBookingStatusController(
+      getBookingStatusUseCase(
+        new FakeCurrentUser('user-a'),
+        new FakeBookings([
+          makeBooking({
+            id: BOOKING_ID,
+            status: 'CONFIRMED',
+            ticketSentAt: new Date('2027-03-01T00:00:00Z')
+          })
+        ])
+      )
+    )
+
+    const result = await controller({ bookingId: BOOKING_ID })
+    expect(result.ok && result.data.ticketEmailed).toBe(true)
   })
 
   test('hides bookings of other users, rejects anonymous and malformed input', async () => {

@@ -140,6 +140,11 @@ model Booking {
   status       BookingStatus @default(PENDING)
   amountCents  Int
   currency     String
+  // Inbox a guest gave us for the boarding pass. Null uses the account email.
+  passengerEmail String?
+  // Set while a boarding-pass email is claimed. Null means it still has to be sent,
+  // so a failed delivery can be retried without mailing a second copy.
+  ticketSentAt DateTime?
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
   user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)

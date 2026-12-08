@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { OfflineBanner } from "./_components/offline-banner";
 import { ToastProvider } from "./_components/toast-provider";
@@ -15,14 +15,20 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Night Departures",
-  description: "Browse flights, pick a seat and hold it while you check out.",
+  title: "Salidas nocturnas",
+  description: "Explora vuelos, elige un asiento y resérvalo mientras pagas.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="en"
+      lang="es"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">

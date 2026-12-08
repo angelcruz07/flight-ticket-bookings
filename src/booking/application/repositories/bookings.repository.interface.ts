@@ -15,6 +15,12 @@ export interface IBookingsRepository {
     amountCents: number
   }): Promise<void>
 
+  /**
+   * Stores the inbox for a pass that has not been sent yet.
+   * False when the booking is missing, belongs to someone else, or the pass already went out.
+   */
+  setPassengerEmail(input: { bookingId: string; userId: string; email: string }): Promise<boolean>
+
   /** Marks the payment as paid, sells the seat and confirms the booking. */
   settleSucceeded(input: SettleInput): Promise<SettleResult>
 

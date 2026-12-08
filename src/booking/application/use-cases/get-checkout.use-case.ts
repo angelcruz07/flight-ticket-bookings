@@ -2,7 +2,12 @@ import { UnauthenticatedError } from '@/src/auth/entities/errors/auth.errors'
 import type { IBookingsRepository } from '@/src/booking/application/repositories/bookings.repository.interface'
 import type { ICurrentUserProvider } from '@/src/booking/application/services/current-user.interface'
 import type { IPaymentGateway } from '@/src/booking/application/services/payment-gateway.interface'
-import { BookingNotFoundError, HoldExpiredError } from '@/src/booking/entities/errors/booking.errors'
+import {
+  BookingNotFoundError,
+  HoldExpiredError,
+  PaymentAlreadyCompletedError,
+  PaymentCanceledError
+} from '@/src/booking/entities/errors/booking.errors'
 
 export type IGetCheckoutUseCase = ReturnType<typeof getCheckoutUseCase>
 
@@ -18,15 +23,18 @@ export interface Checkout {
   holdExpiresAt: Date | null
   serverNow: Date
   seatStatus: 'HELD' | 'PAYMENT_PENDING'
+  passengerEmail: string | null
+  askForEmail: boolean
 }
 
 export const getCheckoutUseCase =
   (currentUser: ICurrentUserProvider, bookings: IBookingsRepository, gateway: IPaymentGateway) =>
   async (bookingId: string): Promise<Checkout> => {
-    const userId = await currentUser.getUserId()
-    if (!userId) {
+    const caller = await currentUser.getCaller()
+    if (!caller) {
       throw new UnauthenticatedError()
     }
+    const userId = caller.id
 
     const booking = await bookings.findForUser(bookingId, userId)
     if (!booking || booking.status !== 'PENDING') {
@@ -44,7 +52,11 @@ export const getCheckoutUseCase =
 
     let clientSecret: string
     if (booking.payment) {
-      clientSecret = await gateway.getClientSecret(booking.payment.paymentIntentId)
+      const intent = await gateway.retrievePaymentIntent(booking.payment.paymentIntentId)
+      // The webhook may not have settled the booking yet. A finished intent cannot open the form.
+      if (intent.state === 'succeeded') throw new PaymentAlreadyCompletedError()
+      if (intent.state === 'canceled') throw new PaymentCanceledError()
+      clientSecret = intent.clientSecret
     } else {
       // The amount always comes from the stored booking, never from the client.
       const idempotencyKey = `booking:${booking.id}`
@@ -74,6 +86,8 @@ export const getCheckoutUseCase =
       destination: booking.destination,
       holdExpiresAt: seatStatus === 'HELD' ? booking.holdExpiresAt : null,
       serverNow: booking.dbNow,
-      seatStatus
+      seatStatus,
+      passengerEmail: booking.passengerEmail,
+      askForEmail: caller.isAnonymous
     }
   }

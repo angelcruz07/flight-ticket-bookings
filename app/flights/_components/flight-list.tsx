@@ -14,7 +14,7 @@ export async function FlightList() {
   if (flights.length === 0) {
     return (
       <p className="glass-panel rounded-2xl p-8 text-center text-slate-400">
-        No departures are scheduled right now. Check back soon.
+        No hay salidas programadas por ahora. Vuelve pronto.
       </p>
     )
   }

@@ -3,10 +3,18 @@ import type { ICurrentUserProvider } from '@/src/booking/application/services/cu
 export class FakeCurrentUser implements ICurrentUserProvider {
   guestsCreated = 0
 
-  constructor(public userId: string | null = null) {}
+  constructor(
+    public userId: string | null = null,
+    public isAnonymous = false
+  ) {}
 
   async getUserId(): Promise<string | null> {
     return this.userId
+  }
+
+  async getCaller(): Promise<{ id: string; isAnonymous: boolean } | null> {
+    if (!this.userId) return null
+    return { id: this.userId, isAnonymous: this.isAnonymous }
   }
 
   // Mirrors the real provider: no session creates a guest and keeps it as the session.

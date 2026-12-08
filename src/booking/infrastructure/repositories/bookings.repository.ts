@@ -45,12 +45,26 @@ export class PrismaBookingsRepository implements IBookingsRepository {
       destination: flight.destination,
       amountCents: booking.amountCents,
       currency: booking.currency,
+      passengerEmail: booking.passengerEmail,
       status: booking.status,
+      ticketSentAt: booking.ticketSentAt,
       payment: booking.payment
         ? { paymentIntentId: booking.payment.paymentIntentId, status: booking.payment.status }
         : null,
       dbNow
     }
+  }
+
+  async setPassengerEmail(input: { bookingId: string; userId: string; email: string }): Promise<boolean> {
+    const updated = await this.prisma.booking.updateMany({
+      where: {
+        id: input.bookingId,
+        userId: input.userId,
+        OR: [{ status: 'PENDING' }, { status: 'CONFIRMED', ticketSentAt: null }]
+      },
+      data: { passengerEmail: input.email }
+    })
+    return updated.count > 0
   }
 
   // Native upsert (ON CONFLICT): concurrent checkouts of one booking keep a single payment.

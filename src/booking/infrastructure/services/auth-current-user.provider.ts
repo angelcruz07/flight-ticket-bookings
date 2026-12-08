@@ -6,8 +6,13 @@ export class AuthCurrentUserProvider implements ICurrentUserProvider {
   constructor(private readonly authenticationService: IAuthenticationService) {}
 
   async getUserId(): Promise<string | null> {
+    return (await this.getCaller())?.id ?? null
+  }
+
+  async getCaller(): Promise<{ id: string; isAnonymous: boolean } | null> {
     const current = await this.authenticationService.getSession()
-    return current?.user.id ?? null
+    if (!current) return null
+    return { id: current.user.id, isAnonymous: current.user.isAnonymous }
   }
 
   async ensureUserId(): Promise<string> {

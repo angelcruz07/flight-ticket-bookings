@@ -4,16 +4,18 @@ import { FlightList } from './_components/flight-list'
 import { FlightListSkeleton } from './_components/flight-list-skeleton'
 
 export const metadata: Metadata = {
-  title: 'Flights | Night Departures',
-  description: 'Browse departures and pick your seat.'
+  title: 'Vuelos | Salidas nocturnas',
+  description: 'Explora las salidas y elige tu asiento.'
 }
 
 export default function FlightsPage() {
   return (
     <main>
-      <p className="font-mono text-xs uppercase tracking-[0.3em] text-slate-500">Departure board</p>
-      <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white sm:text-5xl">Where to next?</h1>
-      <p className="mt-4 max-w-xl text-slate-400">Pick a departure, choose your seat and hold it while you check out.</p>
+      <p className="font-mono text-xs uppercase tracking-[0.3em] text-slate-500">Tablero de salidas</p>
+      <h1 className="mt-3 text-3xl font-semibold tracking-tight text-balance text-white sm:text-5xl">¿A dónde vas?</h1>
+      <p className="mt-4 max-w-xl text-pretty text-slate-400">
+        Elige una salida, selecciona tu asiento y resérvalo mientras pagas.
+      </p>
       <div className="mt-10">
         <Suspense fallback={<FlightListSkeleton />}>
           <FlightList />

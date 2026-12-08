@@ -26,8 +26,8 @@ const appearance: Appearance = {
 export function CheckoutForm({ checkout }: { checkout: CheckoutDTO }) {
   if (!stripePromise) {
     return (
-      <section className="glass-panel rounded-3xl p-10 text-center text-slate-400">
-        Payments are not configured on this environment.
+      <section className="glass-panel rounded-3xl p-6 text-center text-pretty text-slate-400 sm:p-10">
+        Los pagos no están configurados en este entorno.
       </section>
     )
   }
@@ -35,7 +35,7 @@ export function CheckoutForm({ checkout }: { checkout: CheckoutDTO }) {
   return (
     <div className="grid gap-6">
       <PaymentSummary checkout={checkout} />
-      <Elements stripe={stripePromise} options={{ clientSecret: checkout.clientSecret, appearance }}>
+      <Elements stripe={stripePromise} options={{ clientSecret: checkout.clientSecret, appearance, locale: 'es' }}>
         <PaymentForm checkout={checkout} />
       </Elements>
     </div>

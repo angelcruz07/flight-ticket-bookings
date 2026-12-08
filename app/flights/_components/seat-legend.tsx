@@ -3,7 +3,7 @@ import { SEAT_SURFACE } from './seat-visual-styles'
 
 export function SeatLegend() {
   return (
-    <ul aria-label="Seat legend" className="flex flex-wrap justify-center gap-x-6 gap-y-3 text-xs text-slate-400">
+    <ul aria-label="Leyenda de asientos" className="flex flex-wrap justify-center gap-x-6 gap-y-3 text-xs text-slate-400">
       {LEGEND.map(({ visual, label }) => (
         <li key={visual} className="flex items-center gap-2">
           <span

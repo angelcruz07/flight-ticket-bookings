@@ -37,16 +37,16 @@ const FAILURES: Record<ActionFailureCode, SeatFeedback> = {
   SEAT_UNAVAILABLE: feedback({
     toast: {
       tone: 'warning',
-      title: 'That seat was just taken',
-      description: 'Someone else got there first. The map now shows the latest seats.'
+      title: 'Ese asiento acaba de ocuparse',
+      description: 'Alguien se adelantó. El mapa ya muestra los asientos actualizados.'
     },
     refresh: true
   }),
   ACTIVE_HOLD_EXISTS: feedback({
     toast: {
       tone: 'warning',
-      title: 'You already hold a seat',
-      description: 'Release it before holding another one.',
+      title: 'Ya tienes un asiento reservado',
+      description: 'Libéralo antes de reservar otro.',
       action: 'release-current-hold'
     },
     refresh: true
@@ -56,29 +56,47 @@ const FAILURES: Record<ActionFailureCode, SeatFeedback> = {
   UNAUTHENTICATED: feedback({
     toast: {
       tone: 'warning',
-      title: 'Your session ended',
-      description: 'Pick a seat again to start a new booking.'
+      title: 'Tu sesión terminó',
+      description: 'Elige un asiento de nuevo para empezar otra reserva.'
     },
     refresh: true
   }),
   HOLD_NOT_RELEASABLE: feedback({
     toast: {
       tone: 'warning',
-      title: 'This seat cannot be released',
-      description: 'A payment is already in progress for it.'
+      title: 'Este asiento no se puede liberar',
+      description: 'Ya hay un pago en curso para este asiento.'
     },
     refresh: true
   }),
   HOLD_EXPIRED: feedback({
-    toast: { tone: 'warning', title: 'Your hold expired', description: 'The seat was released. Pick a seat again.' },
+    toast: { tone: 'warning', title: 'Tu reserva expiró', description: 'El asiento se liberó. Elige otro asiento.' },
     refresh: true
   }),
   BOOKING_NOT_FOUND: feedback({
-    toast: { tone: 'error', title: 'Booking not found', description: 'Pick a seat again to start a new booking.' },
+    toast: { tone: 'error', title: 'Reserva no encontrada', description: 'Elige un asiento para empezar una nueva reserva.' },
+    refresh: true
+  }),
+  PAYMENT_COMPLETED: feedback({
+    toast: { tone: 'info', title: 'Este pago ya se completó', description: 'Revisa el estado de tu reserva.' }
+  }),
+  PASSENGER_EMAIL_REQUIRED: feedback({
+    toast: {
+      tone: 'warning',
+      title: 'Necesitamos tu correo',
+      description: 'Escríbelo para enviarte el pase de abordar.'
+    }
+  }),
+  PAYMENT_CANCELED: feedback({
+    toast: {
+      tone: 'warning',
+      title: 'Este pago ya no se puede usar',
+      description: 'Elige un asiento para empezar una nueva reserva.'
+    },
     refresh: true
   }),
   INVALID_INPUT: feedback({
-    toast: { tone: 'error', title: 'Something went wrong', description: 'Please reload the page and try again.' }
+    toast: { tone: 'error', title: 'Algo salió mal', description: 'Recarga la página e inténtalo de nuevo.' }
   })
 }
 
@@ -88,8 +106,8 @@ export function describeOutcome(action: SeatAction, outcome: SeatOutcome): SeatF
       return feedback({
         toast: {
           tone: 'warning',
-          title: 'Connection needed',
-          description: 'Seat changes are paused while you are offline.'
+          title: 'Se necesita conexión',
+          description: 'Los cambios de asiento están en pausa mientras estás sin conexión.'
         },
         sendRequest: false
       })
@@ -97,8 +115,8 @@ export function describeOutcome(action: SeatAction, outcome: SeatOutcome): SeatF
       return feedback({
         toast: {
           tone: 'error',
-          title: 'We could not reach the server',
-          description: 'Check your connection. Your seat was not changed.'
+          title: 'No pudimos contactar al servidor',
+          description: 'Revisa tu conexión. Tu asiento no cambió.'
         }
       })
     case 'result':
@@ -106,8 +124,8 @@ export function describeOutcome(action: SeatAction, outcome: SeatOutcome): SeatF
       return feedback({
         toast:
           action === 'hold'
-            ? { tone: 'success', title: 'Seat held', description: 'It is yours until the timer runs out.' }
-            : { tone: 'success', title: 'Seat released' },
+            ? { tone: 'success', title: 'Asiento reservado', description: 'Es tuyo hasta que se acabe el tiempo.' }
+            : { tone: 'success', title: 'Asiento liberado' },
         refresh: true
       })
   }

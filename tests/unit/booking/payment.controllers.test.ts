@@ -20,7 +20,7 @@ function setup(userId: string | null = 'user-a') {
   return {
     inventory,
     getCheckout: getCheckoutController(getCheckoutUseCase(user, bookings, new FakePaymentGateway())),
-    startPayment: startPaymentController(startPaymentUseCase(user, inventory)),
+    startPayment: startPaymentController(startPaymentUseCase(user, inventory, bookings)),
     revertPayment: revertPaymentController(revertPaymentUseCase(user, inventory))
   }
 }
@@ -44,7 +44,9 @@ describe('payment controllers', () => {
         destination: 'CUN',
         holdExpiresAt: '2027-01-01T10:05:00.000Z',
         serverNow: '2027-01-01T10:00:00.000Z',
-        seatStatus: 'HELD'
+        seatStatus: 'HELD',
+        passengerEmail: null,
+        askForEmail: false
       }
     })
   })

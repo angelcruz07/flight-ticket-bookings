@@ -19,7 +19,7 @@ function stubClient(clientSecret: string | null = 'pi_1_secret_abc') {
       },
       retrieve: async (id: string) => {
         retrieved.push(id)
-        return { id, client_secret: clientSecret }
+        return { id, client_secret: clientSecret, status: 'requires_payment_method' }
       }
     }
   } as unknown as StripeClient
@@ -56,11 +56,34 @@ describe('StripePaymentGateway', () => {
     await expect(new StripePaymentGateway(client).createPaymentIntent(input)).rejects.toThrow('client secret')
   })
 
-  test('reads the client secret of an existing intent', async () => {
+  test('reads an open intent as payable', async () => {
     const { client, retrieved } = stubClient()
 
-    expect(await new StripePaymentGateway(client).getClientSecret('pi_1')).toBe('pi_1_secret_abc')
+    expect(await new StripePaymentGateway(client).retrievePaymentIntent('pi_1')).toEqual({
+      clientSecret: 'pi_1_secret_abc',
+      state: 'open'
+    })
     expect(retrieved).toEqual(['pi_1'])
+  })
+
+  test('marks succeeded and canceled intents as terminal', async () => {
+    const succeeded = stubClient()
+    succeeded.client.paymentIntents.retrieve = async (id: string) => {
+      succeeded.retrieved.push(id)
+      return { id, client_secret: 'pi_1_secret_abc', status: 'succeeded' }
+    }
+    const canceled = stubClient()
+    canceled.client.paymentIntents.retrieve = async (id: string) => {
+      canceled.retrieved.push(id)
+      return { id, client_secret: 'pi_1_secret_abc', status: 'canceled' }
+    }
+
+    expect(await new StripePaymentGateway(succeeded.client).retrievePaymentIntent('pi_1')).toMatchObject({
+      state: 'succeeded'
+    })
+    expect(await new StripePaymentGateway(canceled.client).retrievePaymentIntent('pi_1')).toMatchObject({
+      state: 'canceled'
+    })
   })
 })
 

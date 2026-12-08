@@ -10,7 +10,7 @@ export const signUpController =
   (signUpUseCase: ISignUpUseCase) => async (input: Partial<z.input<typeof signUpInputSchema>>) => {
     const parsed = signUpInputSchema.safeParse(input)
     if (!parsed.success) {
-      throw new InputParseError('Invalid sign up data', z.flattenError(parsed.error).fieldErrors)
+      throw new InputParseError('Los datos de registro no son válidos', z.flattenError(parsed.error).fieldErrors)
     }
 
     const { name, email, password } = parsed.data

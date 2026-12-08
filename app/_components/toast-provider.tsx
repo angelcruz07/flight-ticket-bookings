@@ -69,8 +69,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={api}>
       {children}
       <ol
-        aria-label="Notifications"
-        className="pointer-events-none fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-sm flex-col gap-3 sm:inset-x-auto sm:right-6 sm:bottom-6 sm:mx-0 sm:w-96"
+        aria-label="Avisos"
+        className="pointer-events-none fixed top-[max(0.75rem,env(safe-area-inset-top))] right-[max(1rem,env(safe-area-inset-right))] left-[max(1rem,env(safe-area-inset-left))] z-50 mx-auto flex max-w-sm flex-col gap-3 lg:top-auto lg:right-6 lg:bottom-6 lg:left-auto lg:mx-0 lg:w-96"
       >
         {toasts.map((item) => (
           <ToastCard

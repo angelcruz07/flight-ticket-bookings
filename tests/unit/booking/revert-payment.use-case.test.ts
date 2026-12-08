@@ -4,6 +4,7 @@ import { holdSeatUseCase } from '@/src/booking/application/use-cases/hold-seat.u
 import { revertPaymentUseCase } from '@/src/booking/application/use-cases/revert-payment.use-case'
 import { startPaymentUseCase } from '@/src/booking/application/use-cases/start-payment.use-case'
 import { HoldExpiredError } from '@/src/booking/entities/errors/booking.errors'
+import { FakeBookings } from '../../fakes/fake-bookings'
 import { FakeCurrentUser } from '../../fakes/fake-current-user'
 import { FakeSeatInventory, makeSeat } from '../../fakes/fake-seat-inventory'
 
@@ -14,12 +15,13 @@ async function setup(userId: string | null = 'user-a') {
   const inventory = new FakeSeatInventory([makeSeat()])
   const owner = new FakeCurrentUser('user-a')
   const hold = await holdSeatUseCase(owner, inventory, { holdSeconds: HOLD_SECONDS })('seat-1')
-  await startPaymentUseCase(owner, inventory)(hold.bookingId)
+  const bookings = new FakeBookings()
+  await startPaymentUseCase(owner, inventory, bookings)(hold.bookingId)
   return {
     inventory,
     hold,
     revertPayment: revertPaymentUseCase(new FakeCurrentUser(userId), inventory),
-    startPayment: startPaymentUseCase(owner, inventory)
+    startPayment: startPaymentUseCase(owner, inventory, bookings)
   }
 }
 

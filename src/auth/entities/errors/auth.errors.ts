@@ -1,19 +1,19 @@
 export class AuthenticationError extends Error {
-  constructor(message = 'Invalid email or password', options?: ErrorOptions) {
+  constructor(message = 'Correo o contraseña incorrectos', options?: ErrorOptions) {
     super(message, options)
     this.name = 'AuthenticationError'
   }
 }
 
 export class UnauthenticatedError extends Error {
-  constructor(message = 'You must be signed in', options?: ErrorOptions) {
+  constructor(message = 'Debes iniciar sesión', options?: ErrorOptions) {
     super(message, options)
     this.name = 'UnauthenticatedError'
   }
 }
 
 export class UserAlreadyExistsError extends Error {
-  constructor(message = 'A user with this email already exists', options?: ErrorOptions) {
+  constructor(message = 'Ya existe una cuenta con este correo', options?: ErrorOptions) {
     super(message, options)
     this.name = 'UserAlreadyExistsError'
   }

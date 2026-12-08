@@ -124,37 +124,44 @@ export function SeatMap({ flight, seats, serverNow }: SeatMapProps) {
   // The "already holding a seat" toast: release it here if it is on this flight, otherwise jump to its flight.
   function releaseCurrentHoldAction() {
     const heldHere = seats.find((seat) => seat.state === 'mine')
-    if (heldHere) return { label: 'Release it', onClick: () => void runSeatAction('release', heldHere) }
+    if (heldHere) return { label: 'Liberarlo', onClick: () => void runSeatAction('release', heldHere) }
     const stored = readHoldSnapshot(window.localStorage)
-    if (stored) return { label: 'Go to it', onClick: () => router.push(`/flights/${stored.flightId}`) }
+    if (stored) return { label: 'Ir al vuelo', onClick: () => router.push(`/flights/${stored.flightId}`) }
     return undefined
   }
 
   function handleExpire() {
     clearHoldSnapshot(window.localStorage)
-    toast({ tone: 'warning', title: 'Your hold expired', description: 'The seat is open to everyone again.' })
+    toast({ tone: 'warning', title: 'Tu reserva expiró', description: 'El asiento volvió a estar disponible.' })
     router.refresh()
   }
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_21rem]">
-      <section aria-label="Seat map" className="glass-panel rounded-3xl p-5 sm:p-8">
-        <div className="text-center">
-          <h2 className="text-xl font-semibold tracking-tight text-white">Choose your seat</h2>
-          <p className="mt-1 text-sm text-slate-400">
-            {flight.origin} to {flight.destination}
+    <div
+      className={`grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:pb-0 ${
+        hold
+          ? 'pb-[calc(5.5rem+env(safe-area-inset-bottom))]'
+          : 'pb-4'
+      }`}
+    >
+      <section aria-label="Mapa de asientos" className="glass-panel min-w-0 rounded-3xl px-2 py-5 sm:p-8">
+        <div className="px-2 text-center sm:px-0">
+          <h2 className="text-xl font-semibold tracking-tight text-white">Elige tu asiento</h2>
+          <p className="mt-1 text-sm text-pretty text-slate-400">
+            {flight.origin} a {flight.destination}
           </p>
         </div>
 
-        <div className="relative mx-auto mt-8 w-fit rounded-t-[8rem] rounded-b-3xl border border-white/10 bg-gradient-to-b from-white/[0.07] to-white/[0.02] px-5 pt-16 pb-8 sm:px-9">
-          <div aria-hidden className="absolute inset-x-0 top-6 flex flex-col items-center gap-2">
-            <span className="h-1.5 w-20 rounded-full bg-sodium/25" />
-            <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-slate-600">Front</span>
+        <div className="mt-6 overflow-x-auto overscroll-x-contain sm:mt-8 sm:overflow-visible">
+          <div className="relative mx-auto w-full min-w-[16.75rem] max-w-[22rem] rounded-t-[4.5rem] rounded-b-3xl border border-white/10 bg-gradient-to-b from-white/[0.07] to-white/[0.02] px-2 pt-14 pb-6 sm:w-fit sm:max-w-none sm:min-w-0 sm:rounded-t-[8rem] sm:px-9 sm:pt-16 sm:pb-8">
+          <div aria-hidden className="absolute inset-x-0 top-5 flex flex-col items-center gap-2 sm:top-6">
+            <span className="h-1.5 w-16 rounded-full bg-sodium/25 sm:w-20" />
+            <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-slate-600">Frente</span>
           </div>
 
           <div
             aria-hidden
-            className="mb-3 grid grid-cols-[repeat(3,3rem)_1.5rem_repeat(3,3rem)] justify-center gap-x-1.5 text-center font-mono text-[10px] text-slate-500 sm:grid-cols-[repeat(3,3.5rem)_1.75rem_repeat(3,3.5rem)]"
+            className="cabin-grid mb-3 text-center font-mono text-[10px] text-slate-500"
           >
             {LEFT_COLUMNS.map((column) => (
               <span key={column}>{column}</span>
@@ -165,14 +172,14 @@ export function SeatMap({ flight, seats, serverNow }: SeatMapProps) {
             ))}
           </div>
 
-          <ol className="grid gap-2">
+          <ol className="grid gap-1.5 sm:gap-2">
             {groupByRow(seats).map(({ row, seats: bySeat }) => (
               <li
                 key={row}
                 role="group"
-                aria-label={`Row ${row}`}
+                aria-label={`Fila ${row}`}
                 style={{ '--row': row } as React.CSSProperties}
-                className="seat-row grid grid-cols-[repeat(3,3rem)_1.5rem_repeat(3,3rem)] items-center justify-center gap-x-1.5 sm:grid-cols-[repeat(3,3.5rem)_1.75rem_repeat(3,3.5rem)]"
+                className="cabin-grid seat-row items-center"
               >
                 {LEFT_COLUMNS.map((column) => renderSeat(bySeat, column))}
                 <span aria-hidden className="text-center font-mono text-[10px] text-slate-500">
@@ -182,9 +189,10 @@ export function SeatMap({ flight, seats, serverNow }: SeatMapProps) {
               </li>
             ))}
           </ol>
+          </div>
         </div>
 
-        <div className="mt-8">
+        <div className="mt-6 sm:mt-8">
           <SeatLegend />
         </div>
       </section>
@@ -211,7 +219,7 @@ export function SeatMap({ flight, seats, serverNow }: SeatMapProps) {
     if (!seat) return <span key={column} />
     const model = toSeatViewModel(seat)
     return (
-      <div key={seat.id} className="flex justify-center">
+      <div key={seat.id} className="flex min-w-0 justify-center">
         <SeatButton
           label={seat.label}
           model={model}

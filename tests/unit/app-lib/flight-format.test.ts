@@ -15,6 +15,6 @@ describe('flight formatting', () => {
 
   test('formats time and date in UTC so output is deterministic', () => {
     expect(formatTime('2027-03-01T08:05:00.000Z')).toBe('08:05')
-    expect(formatDate('2027-03-01T08:05:00.000Z')).toBe('Mon, Mar 1')
+    expect(formatDate('2027-03-01T08:05:00.000Z')).toBe('lun 1 de mar')
   })
 })

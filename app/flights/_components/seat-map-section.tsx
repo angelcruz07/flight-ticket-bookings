@@ -7,8 +7,8 @@ export async function SeatMapSection({ flight }: { flight: SeatMapFlight }) {
 
   if (!result.ok) {
     return (
-      <section aria-label="Seat map" className="glass-panel rounded-3xl p-8 text-center text-slate-400">
-        Seats are unavailable right now.
+      <section aria-label="Mapa de asientos" className="glass-panel rounded-3xl p-5 text-center text-pretty text-slate-400 sm:p-8">
+        Los asientos no están disponibles en este momento.
       </section>
     )
   }

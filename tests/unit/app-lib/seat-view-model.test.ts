@@ -41,11 +41,11 @@ describe('toSeatViewModel', () => {
   })
 
   test('aria labels carry label, position and state without relying on color', () => {
-    expect(toSeatViewModel(seat('available', '3C')).ariaLabel).toBe('Seat 3C, aisle, available. Press to hold it.')
-    expect(toSeatViewModel(seat('mine', '1A')).ariaLabel).toBe('Seat 1A, window, held by you. Press to release it.')
-    expect(toSeatViewModel(seat('held', '2B')).ariaLabel).toBe('Seat 2B, middle, held by another traveler.')
-    expect(toSeatViewModel(seat('pending', '2E')).ariaLabel).toBe('Seat 2E, middle, held by another traveler.')
-    expect(toSeatViewModel(seat('sold', '5F')).ariaLabel).toBe('Seat 5F, window, sold.')
+    expect(toSeatViewModel(seat('available', '3C')).ariaLabel).toBe('Asiento 3C, pasillo, disponible. Presiona para reservarlo.')
+    expect(toSeatViewModel(seat('mine', '1A')).ariaLabel).toBe('Asiento 1A, ventana, reservado por ti. Presiona para liberarlo.')
+    expect(toSeatViewModel(seat('held', '2B')).ariaLabel).toBe('Asiento 2B, centro, reservado por otro pasajero.')
+    expect(toSeatViewModel(seat('pending', '2E')).ariaLabel).toBe('Asiento 2E, centro, reservado por otro pasajero.')
+    expect(toSeatViewModel(seat('sold', '5F')).ariaLabel).toBe('Asiento 5F, ventana, vendido.')
   })
 })
 

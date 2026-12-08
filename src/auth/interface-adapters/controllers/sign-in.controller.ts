@@ -9,7 +9,7 @@ export const signInController =
   (signInUseCase: ISignInUseCase) => async (input: Partial<z.input<typeof signInInputSchema>>) => {
     const parsed = signInInputSchema.safeParse(input)
     if (!parsed.success) {
-      throw new InputParseError('Invalid sign in data', z.flattenError(parsed.error).fieldErrors)
+      throw new InputParseError('Los datos para iniciar sesión no son válidos', z.flattenError(parsed.error).fieldErrors)
     }
 
     const { user } = await signInUseCase(parsed.data)

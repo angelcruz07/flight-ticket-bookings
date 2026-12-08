@@ -73,7 +73,7 @@ describe('outdatedMarker', () => {
   test('only appears while offline and a snapshot exists', () => {
     expect(outdatedMarker(snapshot, true, 'UTC')).toBeNull()
     expect(outdatedMarker(null, false, 'UTC')).toBeNull()
-    expect(outdatedMarker(snapshot, false, 'UTC')).toBe('Last saved 14:02')
+    expect(outdatedMarker(snapshot, false, 'UTC')).toBe('Guardado a las 14:02')
   })
 })
 

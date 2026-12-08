@@ -1,5 +1,9 @@
 import Stripe from 'stripe'
-import type { IPaymentGateway, PaymentEvent } from '@/src/booking/application/services/payment-gateway.interface'
+import type {
+  IPaymentGateway,
+  PaymentEvent,
+  PaymentIntentState
+} from '@/src/booking/application/services/payment-gateway.interface'
 import { InvalidWebhookSignatureError } from '@/src/booking/entities/errors/booking.errors'
 
 // Only the slice of the SDK the adapter uses, so tests can pass a stub.
@@ -28,12 +32,14 @@ export class StripePaymentGateway implements IPaymentGateway {
     return { id: intent.id, clientSecret: intent.client_secret }
   }
 
-  async getClientSecret(paymentIntentId: string): Promise<string> {
+  async retrievePaymentIntent(paymentIntentId: string): Promise<{ clientSecret: string; state: PaymentIntentState }> {
     const intent = await this.stripe.paymentIntents.retrieve(paymentIntentId)
     if (!intent.client_secret) {
       throw new Error('Stripe returned a payment intent without a client secret')
     }
-    return intent.client_secret
+    const state: PaymentIntentState =
+      intent.status === 'succeeded' ? 'succeeded' : intent.status === 'canceled' ? 'canceled' : 'open'
+    return { clientSecret: intent.client_secret, state }
   }
 
   // Async verification works on every runtime (Node, Bun, edge); the sync one needs Node crypto.

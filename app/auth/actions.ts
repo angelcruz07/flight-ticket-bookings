@@ -31,7 +31,7 @@ export async function signUp(_prev: AuthFormState, formData: FormData): Promise<
       return { error: error.message }
     }
     console.error(error)
-    return { error: 'Something went wrong. Please try again.' }
+    return { error: 'Algo salió mal. Inténtalo de nuevo.' }
   }
 
   redirect(safeReturnPath(formData.get('returnTo')))
@@ -51,7 +51,7 @@ export async function signIn(_prev: AuthFormState, formData: FormData): Promise<
       return { error: error.message }
     }
     console.error(error)
-    return { error: 'Something went wrong. Please try again.' }
+    return { error: 'Algo salió mal. Inténtalo de nuevo.' }
   }
 
   redirect(safeReturnPath(formData.get('returnTo')))

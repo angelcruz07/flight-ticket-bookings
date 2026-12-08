@@ -45,7 +45,7 @@ async function FlightDetail({ params }: { params: PageProps<'/flights/[flightId]
 
 function FlightDetailSkeleton() {
   return (
-    <div aria-busy="true" aria-label="Loading flight" className="grid gap-6">
+    <div aria-busy="true" aria-label="Cargando el vuelo" className="grid gap-6">
       <div className="glass-panel h-[260px] animate-pulse rounded-3xl" />
       <div className="glass-panel h-[120px] animate-pulse rounded-3xl" />
     </div>

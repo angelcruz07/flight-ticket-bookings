@@ -9,18 +9,23 @@ export default function CheckoutLayout({ children }: LayoutProps<'/checkout'>) {
         aria-hidden
         className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(60%_80%_at_50%_0%,rgb(245_165_36/0.14),transparent)]"
       />
-      <header className="relative mx-auto flex w-full max-w-3xl items-center justify-between px-6 pt-8">
-        <Link href="/" className="font-mono text-xs uppercase tracking-[0.3em] text-sodium">
-          Night Departures
+      <header className="page-gutter page-safe-top relative mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <Link
+          href="/"
+          className="font-mono text-[11px] uppercase tracking-[0.22em] text-sodium sm:text-xs sm:tracking-[0.3em]"
+        >
+          Salidas nocturnas
         </Link>
-        <div className="flex items-center gap-6">
-          <span className="font-mono text-xs uppercase tracking-widest text-slate-500">Secure checkout</span>
+        <div className="flex min-w-0 flex-wrap items-center justify-end gap-x-4 gap-y-2 sm:gap-6">
+          <span className="font-mono text-[11px] uppercase tracking-widest text-slate-500 sm:text-xs">Pago seguro</span>
           <Suspense fallback={<span className="h-4 w-16" aria-hidden />}>
             <SessionNav />
           </Suspense>
         </div>
       </header>
-      <div className="relative mx-auto w-full max-w-3xl px-6 pb-20 pt-10">{children}</div>
+      <div className="page-gutter relative mx-auto w-full max-w-3xl pt-8 pb-[max(4.5rem,env(safe-area-inset-bottom))] sm:pt-10 sm:pb-20">
+        {children}
+      </div>
     </div>
   )
 }

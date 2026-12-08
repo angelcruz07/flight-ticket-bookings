@@ -52,7 +52,7 @@ export function ToastCard({ toast, leaving, onDismiss, onPause, onResume }: Toas
       <button
         type="button"
         onClick={onDismiss}
-        aria-label="Dismiss notification"
+        aria-label="Cerrar aviso"
         className="press -m-1 rounded-full p-1.5 text-slate-500 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-sodium"
       >
         <XIcon aria-hidden size={16} />

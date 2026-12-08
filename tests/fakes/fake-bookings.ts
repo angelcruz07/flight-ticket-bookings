@@ -12,6 +12,18 @@ export class FakeBookings implements IBookingsRepository {
     return booking ? { ...booking } : null
   }
 
+  async setPassengerEmail(input: { bookingId: string; userId: string; email: string }): Promise<boolean> {
+    const booking = this.bookings.find(
+      (candidate) =>
+        candidate.id === input.bookingId &&
+        candidate.userId === input.userId &&
+        (candidate.status === 'PENDING' || (candidate.status === 'CONFIRMED' && candidate.ticketSentAt === null))
+    )
+    if (!booking) return false
+    booking.passengerEmail = input.email
+    return true
+  }
+
   async attachPayment(input: {
     bookingId: string
     paymentIntentId: string
@@ -75,7 +87,9 @@ export function makeBooking(overrides: Partial<BookingDetails> = {}): BookingDet
     destination: 'CUN',
     amountCents: 12345,
     currency: 'usd',
+    passengerEmail: null,
     status: 'PENDING',
+    ticketSentAt: null,
     payment: null,
     dbNow,
     ...overrides

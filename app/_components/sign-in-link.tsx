@@ -9,7 +9,7 @@ export function SignInLink({ className }: { className: string }) {
   const pathname = usePathname()
   return (
     <Link href={authHref('/auth/sign-in', pathname)} className={className}>
-      Sign in
+      Iniciar sesión
     </Link>
   )
 }

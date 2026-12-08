@@ -53,5 +53,5 @@ export function outdatedMarker(
   timeZone?: string
 ): string | null {
   if (online || !snapshot) return null
-  return `Last saved ${formatSavedTime(snapshot.savedAt, timeZone)}`
+  return `Guardado a las ${formatSavedTime(snapshot.savedAt, timeZone)}`
 }

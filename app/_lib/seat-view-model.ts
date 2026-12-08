@@ -29,11 +29,17 @@ const VISUAL: Record<SeatState, SeatVisual> = {
   sold: 'sold'
 }
 
+const POSITION_TEXT: Record<SeatPosition, string> = {
+  window: 'ventana',
+  middle: 'centro',
+  aisle: 'pasillo'
+}
+
 const STATUS_TEXT: Record<SeatVisual, string> = {
-  available: 'available. Press to hold it.',
-  mine: 'held by you. Press to release it.',
-  held: 'held by another traveler.',
-  sold: 'sold.'
+  available: 'disponible. Presiona para reservarlo.',
+  mine: 'reservado por ti. Presiona para liberarlo.',
+  held: 'reservado por otro pasajero.',
+  sold: 'vendido.'
 }
 
 export function toSeatViewModel(seat: SeatLike): SeatViewModel {
@@ -41,13 +47,13 @@ export function toSeatViewModel(seat: SeatLike): SeatViewModel {
   return {
     visual,
     interactive: visual === 'available' || visual === 'mine',
-    ariaLabel: `Seat ${seat.label}, ${seatPosition(seat.column)}, ${STATUS_TEXT[visual]}`
+    ariaLabel: `Asiento ${seat.label}, ${POSITION_TEXT[seatPosition(seat.column)]}, ${STATUS_TEXT[visual]}`
   }
 }
 
 export const LEGEND: ReadonlyArray<{ visual: SeatVisual; label: string }> = [
-  { visual: 'available', label: 'Available' },
-  { visual: 'mine', label: 'Your seat' },
-  { visual: 'held', label: 'Held by someone else' },
-  { visual: 'sold', label: 'Sold' }
+  { visual: 'available', label: 'Disponible' },
+  { visual: 'mine', label: 'Tu asiento' },
+  { visual: 'held', label: 'Reservado por otra persona' },
+  { visual: 'sold', label: 'Vendido' }
 ]

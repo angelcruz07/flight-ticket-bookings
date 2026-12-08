@@ -1,5 +1,6 @@
 import { APIError } from 'better-auth/api'
 import { headers } from 'next/headers'
+import { connection } from 'next/server'
 import type {
   AuthResult,
   CurrentSession,
@@ -66,6 +67,10 @@ export class BetterAuthAuthenticationService implements IAuthenticationService {
   }
 
   async getSession(): Promise<CurrentSession | null> {
+    // Better Auth compares the session expiry with `new Date()`. `headers()` only
+    // waits until the runtime stage, and partial prefetching still rejects the
+    // current time there. `connection()` waits until the request.
+    await connection()
     const result = await this.auth.api.getSession({ headers: await headers() })
     if (!result) return null
 

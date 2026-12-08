@@ -19,39 +19,41 @@ export function SignUpForm() {
 
   return (
     <>
-      <p className="font-mono text-xs uppercase tracking-[0.3em] text-slate-500">New passenger</p>
-      <h1 className="mt-2 text-3xl font-semibold tracking-tight text-white">Create an account</h1>
-      <p className="mt-2 text-sm text-slate-400">Any seat you are holding as a guest moves to your account.</p>
+      <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-slate-500 sm:text-xs sm:tracking-[0.3em]">
+        Nuevo pasajero
+      </p>
+      <h1 className="mt-2 text-3xl font-semibold tracking-tight text-balance text-white">Crea una cuenta</h1>
+      <p className="mt-2 text-sm text-slate-400">Cualquier asiento que tengas como invitado pasa a tu cuenta.</p>
 
       <form action={formAction} noValidate className="mt-7 flex flex-col gap-5">
         {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}
         <FormError message={state.error} />
-        <TextField name="name" label="Name" autoComplete="name" error={errorFor('name')} />
-        <TextField name="email" label="Email" type="email" autoComplete="email" error={errorFor('email')} />
+        <TextField name="name" label="Nombre" autoComplete="name" error={errorFor('name')} />
+        <TextField name="email" label="Correo" type="email" autoComplete="email" error={errorFor('email')} />
         <TextField
           name="password"
-          label="Password"
+          label="Contraseña"
           type="password"
           autoComplete="new-password"
           error={errorFor('password')}
         />
         <TextField
           name="confirmPassword"
-          label="Confirm password"
+          label="Confirmar contraseña"
           type="password"
           autoComplete="new-password"
           error={errorFor('confirmPassword')}
         />
-        <SubmitButton pending={pending} idleLabel="Create account" pendingLabel="Creating account…" />
+        <SubmitButton pending={pending} idleLabel="Crear cuenta" pendingLabel="Creando la cuenta…" />
       </form>
 
       <p className="mt-6 text-center text-sm text-slate-400">
-        Already have an account?{' '}
+        ¿Ya tienes cuenta?{' '}
         <Link
           href={authHref('/auth/sign-in', returnTo)}
           className="rounded font-medium text-sodium underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sodium"
         >
-          Sign in
+          Iniciar sesión
         </Link>
       </p>
       <GuestLink />

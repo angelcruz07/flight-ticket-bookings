@@ -9,6 +9,17 @@ export async function startPaymentAction(bookingId: string): Promise<ActionResul
   return bookingContainer.startPaymentController({ bookingId })
 }
 
+export async function savePassengerEmailAction(bookingId: string, email: string): Promise<ActionResult<null>> {
+  return bookingContainer.savePassengerEmailController({ bookingId, email })
+}
+
+export async function sendBoardingPassAction(
+  bookingId: string,
+  email: string
+): Promise<ActionResult<{ emailed: boolean }>> {
+  return bookingContainer.sendBoardingPassController({ bookingId, email })
+}
+
 export async function revertPaymentAction(bookingId: string): Promise<ActionResult<{ reverted: boolean }>> {
   return bookingContainer.revertPaymentController({ bookingId })
 }

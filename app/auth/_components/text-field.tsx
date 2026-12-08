@@ -40,7 +40,7 @@ export function TextField({ name, label, type = 'text', autoComplete, error }: T
           <button
             type="button"
             onClick={() => setVisible((value) => !value)}
-            aria-label={visible ? 'Hide password' : 'Show password'}
+            aria-label={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
             aria-pressed={visible}
             className="press absolute inset-y-0 right-1 my-auto flex size-10 cursor-pointer items-center justify-center rounded-lg text-slate-400 hover:text-slate-100 focus-visible:outline-2 focus-visible:outline-sodium"
           >

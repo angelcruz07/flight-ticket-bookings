@@ -26,6 +26,27 @@ export class HoldExpiredError extends Error {
   }
 }
 
+export class PaymentAlreadyCompletedError extends Error {
+  constructor(message = 'This payment was already completed', options?: ErrorOptions) {
+    super(message, options)
+    this.name = 'PaymentAlreadyCompletedError'
+  }
+}
+
+export class PaymentCanceledError extends Error {
+  constructor(message = 'This payment was canceled', options?: ErrorOptions) {
+    super(message, options)
+    this.name = 'PaymentCanceledError'
+  }
+}
+
+export class PassengerEmailRequiredError extends Error {
+  constructor(message = 'A guest checkout needs an email for the boarding pass', options?: ErrorOptions) {
+    super(message, options)
+    this.name = 'PassengerEmailRequiredError'
+  }
+}
+
 export class BookingNotFoundError extends Error {
   constructor(message = 'Booking not found', options?: ErrorOptions) {
     super(message, options)

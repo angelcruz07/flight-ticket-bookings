@@ -8,16 +8,32 @@ export type IGetBookingStatusUseCase = ReturnType<typeof getBookingStatusUseCase
 
 export const getBookingStatusUseCase =
   (currentUser: ICurrentUserProvider, bookings: IBookingsRepository) =>
-  async (bookingId: string): Promise<{ bookingId: string; status: BookingStatus; seatLabel: string; flightCode: string }> => {
-    const userId = await currentUser.getUserId()
-    if (!userId) {
+  async (
+    bookingId: string
+  ): Promise<{
+    bookingId: string
+    status: BookingStatus
+    seatLabel: string
+    flightCode: string
+    ticketEmailed: boolean
+    needsEmail: boolean
+  }> => {
+    const caller = await currentUser.getCaller()
+    if (!caller) {
       throw new UnauthenticatedError()
     }
 
     // findForUser only returns the caller's own bookings.
-    const booking = await bookings.findForUser(bookingId, userId)
+    const booking = await bookings.findForUser(bookingId, caller.id)
     if (!booking) {
       throw new BookingNotFoundError()
     }
-    return { bookingId: booking.id, status: booking.status, seatLabel: booking.seatLabel, flightCode: booking.flightCode }
+    return {
+      bookingId: booking.id,
+      status: booking.status,
+      seatLabel: booking.seatLabel,
+      flightCode: booking.flightCode,
+      ticketEmailed: booking.ticketSentAt !== null,
+      needsEmail: caller.isAnonymous && booking.passengerEmail === null && booking.ticketSentAt === null
+    }
   }

@@ -40,7 +40,7 @@ export function FlightSnapshotWriter({ flights }: { flights: FlightSnapshotItem[
       className="mb-4 flex items-center gap-2 rounded-full border border-sodium/30 bg-sodium/10 px-4 py-2 text-sm text-sodium-soft"
     >
       <ClockCounterClockwiseIcon aria-hidden weight="duotone" size={18} />
-      {marker}. Prices and times may be outdated until you reconnect.
+      {marker}. Los precios y horarios pueden estar desactualizados hasta que vuelvas a conectarte.
     </p>
   )
 }

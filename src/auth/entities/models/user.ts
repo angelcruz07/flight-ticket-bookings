@@ -15,21 +15,28 @@ export type User = z.infer<typeof userSchema>
 
 export const signUpInputSchema = z
   .object({
-    name: z.string().trim().min(2).max(50),
-    email: z.email(),
-    password: z.string().min(8).max(128),
+    name: z
+      .string()
+      .trim()
+      .min(2, { message: 'El nombre debe tener al menos 2 caracteres' })
+      .max(50, { message: 'El nombre no puede superar 50 caracteres' }),
+    email: z.email({ message: 'Introduce un correo válido' }),
+    password: z
+      .string()
+      .min(8, { message: 'La contraseña debe tener al menos 8 caracteres' })
+      .max(128, { message: 'La contraseña no puede superar 128 caracteres' }),
     confirmPassword: z.string()
   })
   .refine((data) => data.password === data.confirmPassword, {
-    message: 'Passwords do not match',
+    message: 'Las contraseñas no coinciden',
     path: ['confirmPassword']
   })
 
 export type SignUpInput = z.infer<typeof signUpInputSchema>
 
 export const signInInputSchema = z.object({
-  email: z.email(),
-  password: z.string().min(1)
+  email: z.email({ message: 'Introduce un correo válido' }),
+  password: z.string().min(1, { message: 'Introduce tu contraseña' })
 })
 
 export type SignInInput = z.infer<typeof signInInputSchema>
